@@ -50,6 +50,10 @@ finding against the source before changing code. Fix real findings and CI
 failures, distinguish repository failures from infrastructure flakes, and reply
 with a written reason when dismissing false positives.
 
+A push, an edit to the description or marking a draft ready can start a new
+run that cancels the old one, whose jobs then report a failure. That isn't a
+failure: read the checks of the latest run on the head.
+
 If the repo has `.macroscope/check-run-agents/*.md`, read those rules before you
 reply to a Macroscope finding. Its findings cite them.
 
