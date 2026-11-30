@@ -10,7 +10,7 @@ let
         systemPackages = [ pkgs.sccache ];
         variables = {
           RUSTC_WRAPPER = "sccache";
-          SCCACHE_CACHE_SIZE = "200G";
+          SCCACHE_CACHE_SIZE = "75G";
         };
       };
     };
