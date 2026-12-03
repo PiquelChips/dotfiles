@@ -208,11 +208,11 @@
         "rust-overlay": "rust-overlay"
       },
       "locked": {
-        "lastModified": 1796249029,
-        "narHash": "sha256-Ar6+eMgy+30gF0R7KJfusg3fHuHO/tV3bNnUcLCyDqY=",
+        "lastModified": 1796297834,
+        "narHash": "sha256-kpN/p3UH23EtWU96pUdPAvfqX4lsZgRSDq1j5CUm998=",
         "owner": "sourceorigin-dev",
         "repo": "piqueld",
-        "rev": "4e0000dfcc56e25e734122d52bbe4d7fa4ce2d74",
+        "rev": "8cb7d1c8c8c8b7ed3a3392cafbb47c5ce5e1aa4e",
         "type": "github"
       },
       "original": {
