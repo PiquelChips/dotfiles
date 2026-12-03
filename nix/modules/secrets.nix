@@ -21,7 +21,7 @@
         # belong to root with mode 0600. agenix skips it while it is missing.
         identityPaths = [
           "/etc/ssh/ssh_host_ed25519_key"
-          "/var/lib/agenix/identity.txt"
+          "/var/lib/agenix/key.txt"
         ];
 
         secrets = {

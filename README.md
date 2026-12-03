@@ -114,8 +114,8 @@ with `agenix -e <name>.age` from `secrets/`.
 
 `nixosbtw` decrypts them with its SSH host key
 (`/etc/ssh/ssh_host_ed25519_key`) and with the native age identity
-`/var/lib/agenix/identity.txt` (owner `root:root`, mode `0600`), once that
-exists.
+`/var/lib/agenix/key.txt` (owner `root:root`, mode `0600`, in a `0700`
+directory), once that exists.
 
 ### Moving to post-quantum recipients
 
@@ -145,14 +145,14 @@ From the repository root, in this order:
 
    ```sh
    sudo install -d -m 0700 /var/lib/agenix
-   sudo nix shell nixpkgs#age -c age-keygen -pq -o /var/lib/agenix/identity.txt
+   sudo nix shell nixpkgs#age -c age-keygen -pq -o /var/lib/agenix/key.txt
    ```
 
 3. Put both recipients in the repository.
 
    ```sh
    nix shell nixpkgs#age -c age-keygen -y ~/.config/age/identity.txt > secrets/recipients/piquel-pq.pub
-   sudo nix shell nixpkgs#age -c age-keygen -y /var/lib/agenix/identity.txt > secrets/recipients/nixosbtw-pq.pub
+   sudo nix shell nixpkgs#age -c age-keygen -y /var/lib/agenix/key.txt > secrets/recipients/nixosbtw-pq.pub
    ```
 
    Name them in `secrets/secrets.nix`, next to the others:
@@ -171,7 +171,7 @@ From the repository root, in this order:
    ```
 
    It must not print `[agenix] WARNING: config.age.identityPaths entry
-   /var/lib/agenix/identity.txt not present!`.
+   /var/lib/agenix/key.txt not present!`.
 
 5. For each secret, rotate its value at the source:
 
