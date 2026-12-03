@@ -60,6 +60,11 @@ let
           # the system Clang instead of the Nix GCC wrapper, whose SDK is
           # missing the libiconv stub used by the Rust linker.
           CARGO_TARGET_AARCH64_APPLE_DARWIN_LINKER = "/usr/bin/clang";
+          # Build scripts' C and C++ (the `cc` crate) use the system Clang too:
+          # the Nix GCC builds against libstdc++, which Rust's libc++ link
+          # can't resolve.
+          CC_aarch64_apple_darwin = "/usr/bin/clang";
+          CXX_aarch64_apple_darwin = "/usr/bin/clang++";
 
           ANI_CLI_DOWNLOAD_DIR = "$HOME/Movies/Anime";
         };
