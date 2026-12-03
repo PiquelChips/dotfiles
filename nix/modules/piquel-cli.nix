@@ -30,6 +30,17 @@ let
           { commands = [ "git pull" ]; }
         ];
       };
+      just = {
+        windows = [
+          { commands = [ "vim ." ]; }
+          {
+            commands = [
+              "git pull"
+              "just"
+            ];
+          }
+        ];
+      };
       rust = {
         windows = [
           { commands = [ "vim ." ]; }
@@ -182,7 +193,7 @@ let
         repository = "git@github.com:DirkEngine/DirkEngine.git";
         name = "dirkengine";
         path = "~/Projects/DirkEngine";
-        default_session = "rust";
+        default_session = "just";
       }
       {
         repository = "git@github.com:PiquelChips/Homework.git";
