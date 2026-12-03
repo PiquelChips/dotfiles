@@ -115,6 +115,12 @@
               UsePAM = false;
               PasswordAuthentication = false;
               PermitRootLogin = "no";
+              # Only the hybrid post-quantum key exchanges, so no session is
+              # classical-only. A client with neither cannot connect.
+              KexAlgorithms = [
+                "mlkem768x25519-sha256"
+                "sntrup761x25519-sha512"
+              ];
             };
           };
           flatpak.enable = true;
