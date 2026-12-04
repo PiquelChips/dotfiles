@@ -131,14 +131,15 @@ a new value.
 
 From the repository root, in this order:
 
-1. Make your personal key, and keep a copy somewhere safe.
+1. Make your personal key, and keep a copy somewhere safe. It is the same key
+   `sourceorigin-dev/infra` uses: if you made it there, skip this step.
 
    ```sh
-   mkdir -p ~/.config/age
-   nix shell nixpkgs#age -c age-keygen -pq -o ~/.config/age/identity.txt
+   install -d -m 700 ~/.config/age
+   nix shell nixpkgs#age -c age-keygen -pq -o ~/.config/age/key.txt
    ```
 
-   From now on, point `agenix` at it: `-i ~/.config/age/identity.txt`.
+   From now on, point `agenix` at it: `-i ~/.config/age/key.txt`.
 
 2. Make the workstation's key in place, as root. `age-keygen` gives it mode
    `0600`.
@@ -151,7 +152,7 @@ From the repository root, in this order:
 3. Put both recipients in the repository.
 
    ```sh
-   nix shell nixpkgs#age -c age-keygen -y ~/.config/age/identity.txt > secrets/recipients/piquel-pq.pub
+   nix shell nixpkgs#age -c age-keygen -y ~/.config/age/key.txt > secrets/recipients/piquel-pq.pub
    sudo nix shell nixpkgs#age -c age-keygen -y /var/lib/agenix/key.txt > secrets/recipients/nixosbtw-pq.pub
    ```
 
@@ -195,7 +196,7 @@ From the repository root, in this order:
    `agenix` leaves the file alone if the value did not change.
 
    ```sh
-   (cd secrets && agenix -e psswd.age -i ~/.ssh/id_ed25519 -i ~/.config/age/identity.txt)
+   (cd secrets && agenix -e psswd.age -i ~/.ssh/id_ed25519 -i ~/.config/age/key.txt)
    ```
 
 6. Activate again.
