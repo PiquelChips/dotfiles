@@ -8,14 +8,15 @@ description: Trigger this if the user says 'catch up' or 'catch me up'.
 Get the user back into flow on an old thread with minimal cognitive load, or
 clear it out if the work is no longer needed.
 
-A "catch up" request authorizes closing this thread's own PRs and issues,
-posting the teammate handoff comment, rebasing with `--force-with-lease`,
-cleaning up task-started resources, and settling on Drop. Never merge or close
+A "catch up" request authorizes rebasing with `--force-with-lease`, and on
+Drop: closing this thread's own PRs and issues, posting the teammate handoff
+comment, cleaning up task-started resources, and settling. Never merge or close
 a teammate's PR. Use `leaving-pr-comments` for every GitHub comment.
 
 ## 1. Check if the work is still needed
 
-Read the thread with `t3_thread_read`, including the user's later corrections.
+Read this thread with `t3_thread_read` (`threadId` is `$T3CODE_THREAD_ID`),
+including the user's later corrections.
 Fetch the latest `origin` and verify against live GitHub and the current
 default branch:
 
@@ -51,7 +52,8 @@ work is still needed or when dropping is a borderline call.
 
 1. **Modernize** with the `modernize` skill. With no PR yet, rebase a clean
    local branch onto the latest base and leave dirty edits untouched. If
-   `modernize` returns CLOSE with concrete evidence, switch to 2A.
+   `modernize` returns CLOSE and the evidence is clear, switch to 2A;
+   otherwise make CLOSE the Next step. The ELI5 replaces `modernize`'s report.
 2. **ELI5:** Leave the thread unsettled and summarize in plain English so the
    user can scan it in 15 seconds (no commit logs or diff play-by-play):
    - **What this is:** one sentence on the problem and why it still matters.

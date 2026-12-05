@@ -54,7 +54,8 @@ Elsewhere:
 ## Fix and prove
 
 Fix the most frequent classes now, one commit each. Prove each new check fails
-on a real past mistake, then delete the prose it replaces. Run the same command
+on a real past mistake, then delete the prose it replaces; its row in the rule
+table stays. Run the same command
 locally and in CI. Exceptions go
 on the offending line with a reason, an expiry date, and the user's approval.
 File the classes you leave as issues where the repository's `AGENTS.md` says
@@ -67,7 +68,8 @@ enforces it. Keep it short: the standard caps `AGENTS.md` at 150 lines. When
 the user corrects you, fix the mistake and add the rule. If the rule was
 already there and nothing enforces it, that's a repeat: fix it at the highest
 level in the same change. Drop a rule once its mistake can't happen, and drop
-agent-rule prose that only restates code, types, or an existing check. Keep
+agent-rule prose outside the table that only restates code, types, or an
+existing check. Keep
 operational and security rules until verified code enforces them.
 
 ## Reply
