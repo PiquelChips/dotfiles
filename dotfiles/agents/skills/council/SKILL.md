@@ -18,7 +18,8 @@ Call `orchestrator_capabilities` to resolve the model IDs, then start one
 `delegate_task` per member in parallel. If a member is unavailable, report it
 instead of substituting.
 
-Give each delegate the request and relevant context. For review or feedback,
+Give each delegate the request and relevant context. For a code review,
+include the proof you ran (commands and output). For review or feedback,
 delegates never push, comment, or edit your checkout. Collect their responses
 and summarize the useful findings, disagreements, and recommended next steps.
 
@@ -39,8 +40,14 @@ give the delegate the diff to apply. Add this to each brief:
 > failing test, a repro script, or a command. Report the exact command, the
 > output it printed, and the output the intent requires. Mark a finding you
 > could not prove `unverified`.
+>
+> Do not deduct points for a missing permanent test when the author shows run
+> proof. Flag new tests in the diff that are low-value or redundant, and name
+> the fix: delete, trim, or fold. Ask for a test only when you name the
+> realistic future regression and why existing checks miss it.
 
-Rerun each proven finding's command before fixing it. Prove or disprove each
+Repro tests from delegate worktrees are proof; commit one only if it clears the
+testing bar. Rerun each proven finding's command before fixing it. Prove or disprove each
 unverified finding yourself, or send it back to the delegate that raised it.
 Never hand one to the user to judge. Drop disproved findings, with the reason
 in the summary.
@@ -73,4 +80,5 @@ review after. Continue this process until all delegates are satisfied with the
 outcome.
 
 Do not let repeated reviews result in scope creep. It is your job to fight to
-keep scope limited.
+keep scope limited. Never add tests or extract helpers only to satisfy nits or
+raise a score once real bugs are fixed.

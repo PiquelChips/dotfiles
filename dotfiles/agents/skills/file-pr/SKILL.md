@@ -42,6 +42,12 @@ GOOD
 
 > ✅ My "new worktree" default was ignored when starting new threads on existing worktrees. Super unintuitive. Now your preferences always apply.
 
+Add a brief `## Verification` section that shows how you proved the change:
+repro command output, a temporary test run before cleanup, a scenario run, or
+before/after captures. When no permanent test cleared the repo's testing bar,
+write `Tests kept: none` and show the proof instead. Put it before
+`## Council review`, if there is one.
+
 End the description with a note naming the public model and harness that made
 the changes:
 
@@ -52,8 +58,12 @@ the changes:
 
 For example: `written by Claude Opus 5.5 in Claude Code and reviewed by GPT 6.2
 Sol and Claude Fable 5.2 (via T3 Code)`. Include subagent models that wrote or
-reviewed part of the change. Use the model name the harness reports. If model
-identity is unavailable, name the harness without guessing a model.
+reviewed part of the change. Use the human-readable model name reported by the
+harness, runtime info, or model catalog rather than a raw slug. Treat models
+reported by the harness as public; do not omit or replace a known model name
+because it is newer than your training cutoff or unfamiliar. Name the harness
+alone only when it does not expose a model identity, and never substitute
+another model's name.
 
 Before submission, check the title, description, quotes, and attachments for
 secrets and private details.
