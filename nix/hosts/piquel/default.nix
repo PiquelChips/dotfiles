@@ -117,7 +117,7 @@
               PermitRootLogin = "no";
               # Only the hybrid post-quantum key exchanges, so no session is
               # classical-only. A client with none of them cannot connect.
-              # OpenSSH 8.5 to 9.8 know sntrup761 only under its
+              # OpenSSH 9.0 to 9.8 offer sntrup761 only under its
               # `@openssh.com` name.
               KexAlgorithms = [
                 "mlkem768x25519-sha256"
