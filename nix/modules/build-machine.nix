@@ -2,9 +2,9 @@
 {
   # This machine builds the images of the piqueld running on ovh-1
   # (sourceorigin-dev/infra), with piqueld's build machine module: a rootless
-  # BuildKit daemon, served on this machine's tailnet name at port 1234, runs
-  # the builds and pushes the images to piquel-pi's registry (also in
-  # sourceorigin-dev/infra), which ovh-1 pulls from, so they stay available
+  # BuildKit daemon, served over TLS on this machine's tailnet name at port
+  # 1234, runs the builds and pushes the images to piquel-pi's registry (also
+  # in sourceorigin-dev/infra), which ovh-1 pulls from, so they stay available
   # while this machine is off.
   flake.nixosModules.build-machine = {
     imports = [ inputs.piqueld.nixosModules.piqueld-builder ];
