@@ -50,7 +50,8 @@ work is still needed or when dropping is a borderline call.
 ## 2B. CONTINUE: modernize and ELI5
 
 1. **Modernize** with the `modernize` skill. With no PR yet, rebase a clean
-   local branch onto the latest base and leave dirty edits untouched.
+   local branch onto the latest base and leave dirty edits untouched. If
+   `modernize` returns CLOSE with concrete evidence, switch to 2A.
 2. **ELI5:** Leave the thread unsettled and summarize in plain English so the
    user can scan it in 15 seconds (no commit logs or diff play-by-play):
    - **What this is:** one sentence on the problem and why it still matters.

@@ -18,7 +18,8 @@ Call `orchestrator_capabilities` to resolve the model IDs, then start one
 `delegate_task` per member in parallel. If a member is unavailable, report it
 instead of substituting.
 
-Give each delegate the request and relevant context. For review or feedback,
+Give each delegate the request and relevant context. For a code review,
+include the proof you ran (commands and output). For review or feedback,
 delegates never push, comment, or edit your checkout. Collect their responses
 and summarize the useful findings, disagreements, and recommended next steps.
 

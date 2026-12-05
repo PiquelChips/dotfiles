@@ -72,8 +72,7 @@ reproduction, a screenshot. Use the most direct proof the change allows:
   tests).
 - Proof is not automatically a permanent CI test. A temporary test that fails
   before the fix and passes after is valid proof. Delete it before committing
-  unless it clears the repo's testing bar or, without one, guards a realistic
-  user-facing regression that types, lint, and existing tests miss.
+  unless it clears the repo's testing bar.
 - For UI and runtime behavior, run the app and look at the change. Green mocked
   tests do not prove that the user experience works. Attach screenshots to the
   PR when they help and you have a way to upload them.

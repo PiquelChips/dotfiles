@@ -43,6 +43,10 @@ Be ambitious.
 Tests are good! Endless smoke tests, "regression tests" for feature deletions,
 etc, are much less good. Tests should be focused.
 
+A run or a throwaway test is enough to prove a change. Commit a test only if
+it clears the repository's testing bar, or, where it has none, guards a
+realistic user-facing regression that types, lint and existing tests miss.
+
 When choosing the tech stack for a project, make sure to use the `tech-stack` skill.
 
 Also, don't just run tests every time you make a change, it's a waste of time.
