@@ -46,8 +46,8 @@ give the delegate the diff to apply. Add this to each brief:
 > the fix: delete, trim, or fold. Ask for a test only when you name the
 > realistic future regression and why existing checks miss it.
 
-Repro tests from delegate worktrees are proof, never commits. Rerun each
-proven finding's command before fixing it. Prove or disprove each
+Repro tests from delegate worktrees are proof; commit one only if it clears the
+testing bar. Rerun each proven finding's command before fixing it. Prove or disprove each
 unverified finding yourself, or send it back to the delegate that raised it.
 Never hand one to the user to judge. Drop disproved findings, with the reason
 in the summary.
