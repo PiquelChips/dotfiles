@@ -1,10 +1,16 @@
 let
+  # The recipient in `recipients/<name>.pub`. One file per key keeps the
+  # post-quantum `age1pq1…` recipients, about 1,960 characters each, out of
+  # this file.
+  recipient =
+    name: builtins.replaceStrings [ "\n" ] [ "" ] (builtins.readFile (./recipients + "/${name}.pub"));
+
   # Piquel's personal public key
-  piquel = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHVqRluVYJXXoNYyFQzkZm2v2bRnAv/PNuoLRr2G2/Dv";
+  piquel = recipient "piquel";
   users = [ piquel ];
 
-  nixosbtw = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIL2JWt8eVq7rh8Iv41c78xhW3MGKn5m7MBNQ/3iLUWM8";
-  piquel-pi = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKtrAhMMQ4WDysvu1zbxrnARtl+B0TwR1ov5MC8Wut0F";
+  nixosbtw = recipient "nixosbtw";
+  piquel-pi = recipient "piquel-pi";
   systems = [
     nixosbtw
     piquel-pi
