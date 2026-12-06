@@ -115,6 +115,15 @@
               UsePAM = false;
               PasswordAuthentication = false;
               PermitRootLogin = "no";
+              # Only the hybrid post-quantum key exchanges, so no session is
+              # classical-only. A client with none of them cannot connect.
+              # OpenSSH 9.0 to 9.8 offer sntrup761 only under its
+              # `@openssh.com` name.
+              KexAlgorithms = [
+                "mlkem768x25519-sha256"
+                "sntrup761x25519-sha512"
+                "sntrup761x25519-sha512@openssh.com"
+              ];
             };
           };
           flatpak.enable = true;
