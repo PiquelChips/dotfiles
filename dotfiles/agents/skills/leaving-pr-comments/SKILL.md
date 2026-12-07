@@ -26,6 +26,11 @@ Do not guess or substitute another model's name.
 Before posting, check the entire comment, including quoted text and
 attachments, for secrets and private details.
 
+Attach screenshots or recordings with
+`gh pr comment <number> --body-file comment.md --attach ./shot.png`. A
+`![alt](./shot.png)` reference in the body file becomes the uploaded URL, and
+an unreferenced file is appended.
+
 Keep the attribution inside the note and the actual reply outside it. The
 context line must start with the robot emoji. Do not add a horizontal rule,
 Setext underline, heading, signature footer, or a second attribution.

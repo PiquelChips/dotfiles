@@ -48,6 +48,19 @@ before/after captures. When no permanent test cleared the repo's testing bar,
 write `Tests kept: none` and show the proof instead. Put it before
 `## Council review`, if there is one.
 
+Show UI changes with screenshots or recordings. T3's PR tools can't upload
+files, so add them with `gh` once the PR exists. Save each capture next to a
+body file that references it by relative path, then upload them together:
+
+```sh
+# body.md contains ![Login page after the fix](./after.png)
+gh pr edit <number> --body-file body.md --attach ./after.png
+```
+
+`gh` swaps each local path for the uploaded URL, which renders even in private
+repos, and appends attached files the body doesn't reference. It takes png,
+jpg, gif, webp, svg, mp4 and mov, needs write access, and can't undo an upload.
+
 End the description with a note naming the public model and harness that made
 the changes:
 
