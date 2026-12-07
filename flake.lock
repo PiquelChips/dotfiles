@@ -93,11 +93,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796523853,
-        "narHash": "sha256-us7bWsz1Qd5gEaOZJKHCq27pdTbzyeg4hspXWum5Jhs=",
+        "lastModified": 1796591634,
+        "narHash": "sha256-IZQXVfDEH3uBVS77qbAltNd0Fjx832dkcCbbWFV4M3w=",
         "owner": "nix-darwin",
         "repo": "nix-darwin",
-        "rev": "63721512e2c96f940a270931d83ed79cc5e57497",
+        "rev": "47d60cdb05938286ffaa99a5a8bdb88fff23b983",
         "type": "github"
       },
       "original": {
@@ -208,11 +208,11 @@
         "rust-overlay": "rust-overlay"
       },
       "locked": {
-        "lastModified": 1796489063,
-        "narHash": "sha256-HnrZariBwAP1W3S9eHcN/Zh/hyHLJPbDEYjsevy8pec=",
+        "lastModified": 1796579200,
+        "narHash": "sha256-IKLMhPYg2cpcoBuI6QmP98Kq87uX6AHtswtUp85/QOo=",
         "owner": "sourceorigin-dev",
         "repo": "piqueld",
-        "rev": "e6f96685139de656767f8fc487df5db6d69767f6",
+        "rev": "08a58303145d5d9ef0ec4ced3e0c94f5641df9db",
         "type": "github"
       },
       "original": {
