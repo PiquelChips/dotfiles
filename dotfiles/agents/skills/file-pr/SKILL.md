@@ -20,7 +20,9 @@ match the goal.
 PR titles usually become commit messages, so follow the repository's title
 conventions. Look at recently merged PRs and Git history for examples. Use
 conventional commit style in projects that use it, for example
-`fix(web): new threads no longer spike CPU`. Prefer a concise, human-readable title that explains why the change matters:
+`fix(web): new threads no longer spike CPU`. If the repository's
+`standard.toml` lists `scopes` under `[pr-checks]`, take the scope from that
+list or leave it out: its `pr-title` check rejects any other. Prefer a concise, human-readable title that explains why the change matters:
 
 BAD
 
