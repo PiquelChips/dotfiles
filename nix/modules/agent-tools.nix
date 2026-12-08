@@ -15,8 +15,10 @@ let
   };
 
   # Links the shared AGENTS.md, skills & Claude settings into a user's home.
-  # Claude skills are linked one by one so ~/.claude/skills can still hold
-  # skills synced by Claude itself.
+  # Claude and Antigravity skills are linked one by one so their skills
+  # directories can still hold harness-managed skills. Antigravity ACP loads
+  # global rules from ~/.gemini/AGENTS.md (not ~/.gemini/config/AGENTS.md) and
+  # global skills from ~/.gemini/config/skills/.
   linkScript =
     {
       home,
@@ -24,21 +26,28 @@ let
       group,
     }:
     ''
-      install -d -m 0700 -o ${user} -g ${group} ${home}/.codex ${home}/.agents ${home}/.claude ${home}/.claude/skills
+      install -d -m 0700 -o ${user} -g ${group} ${home}/.codex ${home}/.agents \
+        ${home}/.claude ${home}/.claude/skills \
+        ${home}/.gemini ${home}/.gemini/config ${home}/.gemini/config/skills
       ln -sfn ${etcRoot}/AGENTS.md ${home}/.codex/AGENTS.md
       rm -rf ${home}/.agents/skills
       ln -s ${etcRoot}/skills ${home}/.agents/skills
 
       ln -sfn ${etcRoot}/AGENTS.md ${home}/.claude/CLAUDE.md
       ln -sfn ${etcRoot}/claude-settings.json ${home}/.claude/settings.json
-      for skill in ${etcRoot}/skills/*; do
-        ln -sfn "$skill" "${home}/.claude/skills/$(basename "$skill")"
+      ln -sfn ${etcRoot}/AGENTS.md ${home}/.gemini/AGENTS.md
+
+      for skillsDir in ${home}/.claude/skills ${home}/.gemini/config/skills; do
+        for skill in ${etcRoot}/skills/*; do
+          ln -sfn "$skill" "$skillsDir/$(basename "$skill")"
+        done
+        # Drop links to skills that were removed from the dotfiles.
+        find "$skillsDir" -maxdepth 1 -type l ! -exec test -e {} \; -delete
       done
-      # Drop links to skills that were removed from the dotfiles.
-      find ${home}/.claude/skills -maxdepth 1 -type l ! -exec test -e {} \; -delete
 
       chown -h ${user}:${group} ${home}/.codex/AGENTS.md ${home}/.agents/skills \
-        ${home}/.claude/CLAUDE.md ${home}/.claude/settings.json ${home}/.claude/skills/*
+        ${home}/.claude/CLAUDE.md ${home}/.claude/settings.json ${home}/.claude/skills/* \
+        ${home}/.gemini/AGENTS.md ${home}/.gemini/config/skills/*
     '';
 in
 {

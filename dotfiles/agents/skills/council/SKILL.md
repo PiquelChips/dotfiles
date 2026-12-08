@@ -11,7 +11,7 @@ fixes until reviews return. If the user wants to discard the implementation
 and explore new ideas, skip fixes to code being replaced.
 
 Bring in three delegates to help with the user's request, usually for review
-or feedback: GPT 6.2 Sol, Claude Opus 5.5, and Claude Fable 5.2, all at high
+or feedback: Gemini 4 Neon, Claude Opus 5.5, and Claude Fable 5.2, all at high
 reasoning effort. If the user names other council members, use those.
 
 Call `orchestrator_capabilities` to resolve the model IDs, then start one
@@ -66,7 +66,7 @@ Rounds: 2
 
 | Delegate | Round 1 | Round 2 |
 | --- | --- | --- |
-| GPT 6.2 Sol | 8/10 | 10/10 |
+| Gemini 4 Neon | 8/10 | 10/10 |
 | Claude Opus 5.5 | 7/10 | 9/10 |
 | Claude Fable 5.2 | 7/10 | 9/10 |
 ```
