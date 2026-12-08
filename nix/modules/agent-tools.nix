@@ -3,15 +3,12 @@ let
   agentsFile = ../../dotfiles/agents/AGENTS.md;
   skillsDirectory = ../../dotfiles/agents/skills;
   claudeSettings = ../../dotfiles/claude/settings.json;
-  codexConfig = ../../dotfiles/codex/config.toml;
   etcRoot = "/etc/dotfiles-agent-tools";
 
   etcFiles = {
     "dotfiles-agent-tools/AGENTS.md".source = agentsFile;
     "dotfiles-agent-tools/skills".source = skillsDirectory;
     "dotfiles-agent-tools/claude-settings.json".source = claudeSettings;
-    # Codex reads this as its system config layer, below ~/.codex/config.toml.
-    "codex/config.toml".source = codexConfig;
   };
 
   # Links the shared AGENTS.md, skills & Claude settings into a user's home.
@@ -26,13 +23,9 @@ let
       group,
     }:
     ''
-      install -d -m 0700 -o ${user} -g ${group} ${home}/.codex ${home}/.agents \
+      install -d -m 0700 -o ${user} -g ${group} \
         ${home}/.claude ${home}/.claude/skills \
         ${home}/.gemini ${home}/.gemini/config ${home}/.gemini/config/skills
-      ln -sfn ${etcRoot}/AGENTS.md ${home}/.codex/AGENTS.md
-      rm -rf ${home}/.agents/skills
-      ln -s ${etcRoot}/skills ${home}/.agents/skills
-
       ln -sfn ${etcRoot}/AGENTS.md ${home}/.claude/CLAUDE.md
       ln -sfn ${etcRoot}/claude-settings.json ${home}/.claude/settings.json
       ln -sfn ${etcRoot}/AGENTS.md ${home}/.gemini/AGENTS.md
@@ -45,19 +38,16 @@ let
         find "$skillsDir" -maxdepth 1 -type l ! -exec test -e {} \; -delete
       done
 
-      chown -h ${user}:${group} ${home}/.codex/AGENTS.md ${home}/.agents/skills \
+      chown -h ${user}:${group} \
         ${home}/.claude/CLAUDE.md ${home}/.claude/settings.json ${home}/.claude/skills/* \
         ${home}/.gemini/AGENTS.md ${home}/.gemini/config/skills/*
     '';
 in
 {
   flake.nixosModules.agent-tools =
-    { pkgs, lib, ... }:
+    { lib, ... }:
     {
-      environment = {
-        systemPackages = [ pkgs.codex ];
-        etc = etcFiles;
-      };
+      environment.etc = etcFiles;
 
       system.activationScripts.agentTools =
         lib.stringAfter
