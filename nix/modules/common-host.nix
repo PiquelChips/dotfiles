@@ -32,8 +32,6 @@
           mpv
           just
 
-          codex
-          claude-code
           ani-cli
 
           rustup
