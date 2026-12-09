@@ -76,8 +76,10 @@ If the PR is open, edit the description. Do not post a comment for this.
 If there is no PR, put the same results in the final reply only.
 
 If you agree with their recommendations, make the changes and request a fresh
-review after. Continue this process until all delegates are satisfied with the
-outcome.
+review after. A council ends when no delegate's latest round has a blocker or
+should-fix left. Nits don't start another round. Record the scores, but don't
+gate on them: a 9/10 can still carry a should-fix, and an 8/10 can hold only
+nits.
 
 Do not let repeated reviews result in scope creep. It is your job to fight to
 keep scope limited. Never add tests or extract helpers only to satisfy nits or
