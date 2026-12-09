@@ -16,7 +16,10 @@ reasoning effort. If the user names other council members, use those.
 
 Call `orchestrator_capabilities` to resolve the model IDs, then start one
 `delegate_task` per member in parallel. If a member is unavailable, report it
-instead of substituting.
+instead of substituting. If a member is over its usage limit, wait when the
+limit resets within about an hour. Otherwise ask the user once which model
+takes its seat, use that answer for the rest of the run, and name the
+substitute in the council table.
 
 Give each delegate the request and relevant context. For a code review,
 include the proof you ran (commands and output). For review or feedback,
