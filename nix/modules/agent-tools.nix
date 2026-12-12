@@ -15,7 +15,8 @@ let
   # Claude and Antigravity skills are linked one by one so their skills
   # directories can still hold harness-managed skills. Antigravity ACP loads
   # global rules from ~/.gemini/AGENTS.md (not ~/.gemini/config/AGENTS.md) and
-  # global skills from ~/.gemini/config/skills/.
+  # global skills from ~/.gemini/config/skills/. Codex reads ~/.codex/AGENTS.md
+  # and ~/.agents/skills/.
   linkScript =
     {
       home,
@@ -25,10 +26,13 @@ let
     ''
       install -d -m 0700 -o ${user} -g ${group} \
         ${home}/.claude ${home}/.claude/skills \
-        ${home}/.gemini ${home}/.gemini/config ${home}/.gemini/config/skills
+        ${home}/.gemini ${home}/.gemini/config ${home}/.gemini/config/skills \
+        ${home}/.codex ${home}/.agents
       ln -sfn ${etcRoot}/AGENTS.md ${home}/.claude/CLAUDE.md
       ln -sfn ${etcRoot}/claude-settings.json ${home}/.claude/settings.json
       ln -sfn ${etcRoot}/AGENTS.md ${home}/.gemini/AGENTS.md
+      ln -sfn ${etcRoot}/AGENTS.md ${home}/.codex/AGENTS.md
+      ln -sfn ${etcRoot}/skills ${home}/.agents/skills
 
       for skillsDir in ${home}/.claude/skills ${home}/.gemini/config/skills; do
         for skill in ${etcRoot}/skills/*; do
@@ -40,7 +44,8 @@ let
 
       chown -h ${user}:${group} \
         ${home}/.claude/CLAUDE.md ${home}/.claude/settings.json ${home}/.claude/skills/* \
-        ${home}/.gemini/AGENTS.md ${home}/.gemini/config/skills/*
+        ${home}/.gemini/AGENTS.md ${home}/.gemini/config/skills/* \
+        ${home}/.codex/AGENTS.md ${home}/.agents/skills
     '';
 in
 {
