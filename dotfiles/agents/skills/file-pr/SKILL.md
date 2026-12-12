@@ -72,7 +72,7 @@ the changes:
 ```
 
 For example: `written by Claude Opus 5.5 in Claude Code and reviewed by Gemini 4
-Neon and Claude Fable 5.2 (via T3 Code)`. Include subagent models that wrote or
+Neon and GPT 6.3 Astra (via T3 Code)`. Include subagent models that wrote or
 reviewed part of the change. Use the human-readable model name reported by the
 harness, runtime info, or model catalog rather than a raw slug. Treat models
 reported by the harness as public; do not omit or replace a known model name
