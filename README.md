@@ -115,3 +115,30 @@ operators.
 
 - Linux: `sudo nixos-rebuild switch --flake .#piquel --upgrade`
 - macOS: `sudo darwin-rebuild switch --flake .#mac`
+
+## Cargo worktree cleanup on NixOS
+
+The global agent instructions set `CARGO_INCREMENTAL=0` for disposable
+review builds. Implementation worktrees keep their usual settings.
+
+The T3 settle action for piqueld, SourceOrigin, Origin and DirkEngine runs
+`python3 -I "$HOME/dotfiles/dotfiles/cargo/worktree-builds.py" --settle --apply`.
+The action checks the linked worktree against T3 before removing local Cargo
+output. A live, unarchived thread sharing the checkout blocks cleanup.
+For piqueld the action stops the development instance first.
+
+The NixOS Cargo module installs a daily user timer for piquel. It retries
+missed cleanups and covers registered review worktrees under
+`/tmp/claude-$UID`. The timer requires 48 hours without file changes.
+It never runs commands from a checkout. Both paths skip busy worktrees
+and clean only Cargo-tagged `target` directories, plus `target-ui` and
+`target-probe` in piqueld. Keep personal files outside those directories.
+Branches, worktrees and edits elsewhere stay in place.
+
+Run `python3 -I ~/dotfiles/dotfiles/cargo/worktree-builds.py` for a dry run.
+The helper reads T3's local SQLite projection, so recheck its query when
+upgrading T3. After switching NixOS, inspect the timer with
+`systemctl --user status worktree-builds.timer` and recent runs with
+`journalctl --user -u worktree-builds.service`. To pause the daily pass
+until the timer starts again, run `systemctl --user stop worktree-builds.timer`.
+Manage settle actions separately in each project's T3 settings.
