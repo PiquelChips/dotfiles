@@ -38,6 +38,10 @@ Be ambitious.
 - Errors should be propagated as appropriate. Do not discard error detail. Having context & detail for
   every error makes debugging & testing a lot easier. Use thiserror & anyhow to their full potential.
 
+For a disposable review worktree, prefix every Cargo or just invocation
+with `CARGO_INCREMENTAL=0`, including commands run in fresh shells. Keep
+the normal incremental settings in implementation worktrees.
+
 **Testing**:
 
 Tests are good! Endless smoke tests, "regression tests" for feature deletions,

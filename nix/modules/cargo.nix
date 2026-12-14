@@ -18,9 +18,35 @@ let
 in
 {
   flake.nixosModules.cargo =
-    { lib, ... }:
+    { lib, pkgs, ... }:
     {
       environment.etc."dotfiles-cargo/config.toml".source = cargoConfig;
+
+      systemd.user.services.worktree-builds = {
+        description = "Remove idle Cargo output in temporary and settled worktrees";
+        unitConfig = {
+          ConditionUser = "piquel";
+          ConditionPathExists = "%h/.t3/userdata/statev2.sqlite";
+        };
+        path = [ pkgs.git ];
+        serviceConfig = {
+          Type = "oneshot";
+          ExecStart = "${pkgs.python3}/bin/python3 -I ${../../dotfiles/cargo/worktree-builds.py} --apply";
+          Nice = 15;
+          IOSchedulingClass = "idle";
+        };
+      };
+
+      systemd.user.timers.worktree-builds = {
+        description = "Check for abandoned worktree builds daily";
+        unitConfig.ConditionUser = "piquel";
+        wantedBy = [ "timers.target" ];
+        timerConfig = {
+          OnCalendar = "daily";
+          Persistent = true;
+          RandomizedDelaySec = "15min";
+        };
+      };
 
       system.activationScripts.cargo =
         lib.stringAfter
