@@ -146,6 +146,7 @@ let
           "spotify"
           "obsidian"
           "iina"
+          "slack"
         ];
       };
 
