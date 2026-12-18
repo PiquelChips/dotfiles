@@ -58,10 +58,11 @@ Only run code that you have changed.
 
 #### Issues
 
-piqueld and infra track issues in Linear (`sourceorigin` workspace, `PQD`
-team) through the Linear MCP server: new issues go to Triage with a Type label,
-and PRs say `Fixes PQD-123`. Other projects still use GitHub issues until they
-move.
+The `sourceorigin-dev` repositories track issues in Linear (`sourceorigin`
+workspace) through the Linear MCP server: piqueld, infra and standard in the
+`PQD` team, sourceorigin and origin in `ORI`. New issues go to Triage with a
+Type label, and PRs say `Fixes PQD-123` or `Fixes ORI-123`. Other projects use
+GitHub issues.
 
 #### Pull Requests
 
