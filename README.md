@@ -106,6 +106,118 @@ production login works without sudo and that the dashboard loads over HTTPS from
 macOS. Tailnet access rules should limit these endpoints to the intended
 operators.
 
+## Secrets
+
+`secrets/*.age` are agenix secrets. `secrets/secrets.nix` lists who can decrypt
+each one, with one recipient per file in `secrets/recipients/`. Edit a secret
+with `agenix -e <name>.age` from `secrets/`.
+
+`nixosbtw` decrypts them with its SSH host key
+(`/etc/ssh/ssh_host_ed25519_key`) and with the native age identity
+`/var/lib/agenix/key.txt` (owner `root:root`, mode `0600`, in a `0700`
+directory), once that exists.
+
+### Moving to post-quantum recipients
+
+The secrets are encrypted to `ssh-ed25519` recipients, which is X25519 only.
+This repository is public, so anyone can keep the ciphertexts and open them if
+X25519 falls. age 1.3 has hybrid ML-KEM-768 + X25519 keys, with `age1pq1…`
+recipients. It refuses to encrypt one file to both kinds, so every recipient of
+a secret must be a post-quantum one.
+
+The old ciphertexts are public, in this repository's history too, and must be
+assumed copied. Re-encrypting the same value protects nothing: each secret gets
+a new value.
+
+From the repository root, in this order:
+
+1. Make your personal key, and keep a copy somewhere safe. It is the same key
+   `sourceorigin-dev/infra` uses: if you made it there, skip this step.
+
+   ```sh
+   install -d -m 700 ~/.config/age
+   nix shell nixpkgs#age -c age-keygen -pq -o ~/.config/age/key.txt
+   ```
+
+   From now on, point `agenix` at it: `-i ~/.config/age/key.txt`.
+
+2. Make the workstation's key in place, as root. `age-keygen` gives it mode
+   `0600`.
+
+   ```sh
+   sudo install -d -m 0700 /var/lib/agenix
+   sudo nix shell nixpkgs#age -c age-keygen -pq -o /var/lib/agenix/key.txt
+   ```
+
+3. Put both recipients in the repository.
+
+   ```sh
+   nix shell nixpkgs#age -c age-keygen -y ~/.config/age/key.txt > secrets/recipients/piquel-pq.pub
+   sudo nix shell nixpkgs#age -c age-keygen -y /var/lib/agenix/key.txt > secrets/recipients/nixosbtw-pq.pub
+   ```
+
+   Name them in `secrets/secrets.nix`, next to the others:
+
+   ```nix
+   piquel-pq = recipient "piquel-pq";
+   nixosbtw-pq = recipient "nixosbtw-pq";
+   ```
+
+4. Activate before re-encrypting anything, so the running system has the new
+   identity in `age.identityPaths`. It cannot decrypt a post-quantum secret
+   without it.
+
+   ```sh
+   sudo nixos-rebuild switch --flake .#piquel
+   ```
+
+   It must not print `[agenix] WARNING: config.age.identityPaths entry
+   /var/lib/agenix/key.txt not present!`.
+
+5. For each secret, rotate its value at the source:
+
+   | Secret | Rotating it |
+   | --- | --- |
+   | `psswd.age` | A new login password, set with `passwd`: the hash only sets the password of a new account. The new value is its hash, from `mkpasswd -m yescrypt`. |
+   | `wifi-env.age` | A new Wi-Fi passphrase, set on the access point. The new value is the same file with the new `PSK`. |
+   | `piqueld-discord-webhook.age` | A new webhook in the Discord channel's settings. The new value is its URL. Delete the old webhook after step 6. |
+
+   Change the secret's `publicKeys` in `secrets/secrets.nix` to the
+   post-quantum recipients:
+
+   ```nix
+   "psswd.age".publicKeys = [
+     piquel-pq
+     nixosbtw-pq
+   ];
+   ```
+
+   Then write the new value. The SSH key opens the old file, this one time.
+   `agenix` leaves the file alone if the value did not change.
+
+   ```sh
+   (cd secrets && agenix -e psswd.age -i ~/.ssh/id_ed25519 -i ~/.config/age/key.txt)
+   ```
+
+6. Activate again.
+
+   ```sh
+   sudo nixos-rebuild switch --flake .#piquel
+   ```
+
+7. Verify each file. It must list only `mlkem768x25519` recipient types and say
+   `This file uses post-quantum encryption.` (`agenix -c` cannot check
+   post-quantum recipients.)
+
+   ```sh
+   for f in secrets/*.age; do nix shell nixpkgs#age -c age-inspect "$f"; done
+   ```
+
+8. Drop the classical recipients: delete `secrets/recipients/piquel.pub` and
+   `secrets/recipients/nixosbtw.pub`, and their names in `secrets/secrets.nix`.
+   `piquel-pi` opens no secret and can go too. No secret lists them any more,
+   so `agenix -r` is not needed.
+
 ## Left on Windows
 
 - Microsoft 365
