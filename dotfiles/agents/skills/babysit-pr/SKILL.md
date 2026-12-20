@@ -74,8 +74,8 @@ repo's testing bar. Decline the rest with a written reason (citing that bar
 when declining test asks), and list them as follow-ups:
 unneeded tests, guards for edge cases that do not matter, extra integration
 or compatibility, and small performance costs. Prefer the fix that deletes or
-narrows code. If review fixes materially expand the PR, unwatch and ask
-the user to approve the wider scope before continuing.
+narrows code. If review fixes materially expand the PR, unwatch and use
+the harness's question tool to ask for approval before continuing.
 
 ## Base branch and merging
 

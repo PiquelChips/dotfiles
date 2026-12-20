@@ -35,8 +35,8 @@ late result as feedback and do not record its score.
 
 Before the first code review and after each round of fixes, record the
 diff size with `git diff --shortstat <base>`. Recompute the merge base with
-the target branch each time. For uncommitted work alone, use the initial
-HEAD SHA instead. Count each untracked file in scope separately with
+the freshly fetched target each time. For uncommitted work alone, use the
+initial HEAD SHA instead. Count each untracked file in scope separately with
 `git diff --shortstat --no-index /dev/null <file>` (exit 1 means it differs).
 If fixes materially expand the PR, pause and use the harness's question
 tool to ask the user to approve the wider scope.
