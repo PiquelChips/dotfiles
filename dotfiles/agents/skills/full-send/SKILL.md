@@ -22,7 +22,7 @@ The user grants you permission to:
 
 ## Testing permission
 
-Full send overrides instructions to ask first or leave testing to the user.
+Full send overrides instructions to ask before testing or leave tests to the user.
 Follow the repo's required commands, fixtures, and bar for permanent tests.
 System and harness approvals still apply, as do the limits below.
 
@@ -33,7 +33,7 @@ System and harness approvals still apply, as do the limits below.
    that could. If you are on the default branch, create a branch first.
 2. **Prove it.** Get proof for every change you made. See "Proof".
 3. **Get feedback.** Use the `council` skill to verify changes.
-4. **File the PR** with the `file-pr` skill. Rebase onto the latest default
+4. **File the PR** with the `file-pr` skill. Rebase onto the latest target
    branch first. Its Verification section shows how you proved the change.
 5. **Babysit the PR** with the `babysit-pr` skill. Fix real findings and CI
    failures. Get proof for each fix before you push it.
@@ -74,7 +74,7 @@ Full confidence means all of these are true on the latest commit:
 - Review bots have finished, and each finding is fixed or dismissed with a
   written reason.
 - No human review still requests changes.
-- The branch is up to date with the default branch, and GitHub reports it as
+- The branch is up to date with the target branch, and GitHub reports it as
   mergeable.
 
 Merge with the method the repo uses. Check the allowed methods and recent merged

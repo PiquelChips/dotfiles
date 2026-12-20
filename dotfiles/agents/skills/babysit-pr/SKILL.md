@@ -81,9 +81,9 @@ the user to approve the wider scope before continuing.
 
 Before declaring readiness and again immediately before merging, fetch the
 PR's actual base branch with `git fetch <remote> <base>` and recheck the live
-PR. The watcher reports conflicts only.
-If the branch is BEHIND or DIRTY, or new base commits since
-the last green run touch this PR's files, rebase, push, and wait for green again.
+PR. The watcher reports conflicts only. If the branch is BEHIND or DIRTY,
+or new base commits since the last green run touch this PR's files, rebase,
+push, and wait for green again.
 
 If an overlapping PR makes this one obsolete, stop monitoring, report it to the
 user, and ask before closing the PR unless closure was explicitly authorized.

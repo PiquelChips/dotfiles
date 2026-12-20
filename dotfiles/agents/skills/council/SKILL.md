@@ -33,11 +33,13 @@ edit files while a delegate still reviews the same checkout. If the user's
 instructions mark a delegate as non-blocking, do not wait for it; treat a
 late result as feedback and do not record its score.
 
-Before the first code review, record the diff size with
-`git diff --shortstat <base>` against the merge base with the target branch
-(or the initial HEAD SHA for uncommitted work alone). Compare against the
-same SHA after each round of fixes. If fixes materially expand the PR,
-stop and ask the user to approve the wider scope before continuing.
+Before the first code review and after each round of fixes, record the
+diff size with `git diff --shortstat <base>`. Recompute the merge base with
+the target branch each time. For uncommitted work alone, use the initial
+HEAD SHA instead. Count each untracked file in scope separately with
+`git diff --shortstat --no-index /dev/null <file>` (exit 1 means it differs).
+If fixes materially expand the PR, pause and use the harness's question
+tool to ask the user to approve the wider scope.
 
 For a code review, agents do all of the verification; none of it falls to
 the user. Start each delegate with `isolation: "worktree"` at the head under
