@@ -17,29 +17,14 @@ The user grants you permission to:
 
 - Merge the PR once the merge gate passes.
 - Force-push the PR's own branch with `--force-with-lease` after a rebase.
-- Use the test methods that Proof needs, without asking first.
+- Run the tests needed for direct proof, including computer use, browser,
+  device, simulator, app, dev server, and visual checks.
 
 ## Testing permission
 
-A "full send" request is the permission. If a project file or other
-instruction says to ask before a test method, or to leave testing to the
-user, this request replaces that rule for this task.
-
-That includes ask-first rules for computer use, browser automation,
-simulators and devices, running the app or a dev server, screenshots, and
-visual checks. Use the method that gives direct proof. List it in the
-report.
-
-Rules about how to test still apply. Follow rules that name the correct
-command, fixture, or check. This permission only removes the ask-first or
-leave-it-to-the-user step. It does not override a repo's bar for permanent
-CI tests. If a preferred method cannot prove the change, use a gated method
-under this permission.
-
-It covers only the tests needed for this task. It does not add permission
-for the steps under "Asking the user", such as production changes or data
-deletion. It also does not bypass a harness or system approval prompt if
-one appears.
+Full send overrides instructions to ask first or leave testing to the user.
+Follow the repo's required commands, fixtures, and bar for permanent tests.
+System and harness approvals still apply, as do the limits below.
 
 ## Steps
 
@@ -100,24 +85,14 @@ review" if you have high confidence in your changes.
 
 ## Asking the user
 
-A question in a normal message goes unseen, and the thread looks done. To ask
-the user something, use `AskUserQuestion` so the thread shows that it is
-waiting. Put all the context in the question: the PR link, what blocks you,
-and the options with your recommendation first.
+Ask only if ambiguity changes the outcome, you cannot prove the change or
+clear a merge blocker yourself, the PR is obsolete, or review fixes materially
+expand scope. Also ask before actions outside this grant, including production
+changes, data deletion, changes outside the repo, closing a PR, or
+force-pushing another branch.
 
-Ask only when you cannot continue alone:
-
-- You cannot prove the change.
-- The merge gate cannot pass, and you cannot fix that yourself.
-- The next step is outside the grant above: deleting data, touching production,
-  changing things outside the repo, closing a PR, or force-pushing any other
-  branch.
-- The goal is ambiguous in a way that changes the result.
-- Another PR makes this one obsolete.
-
-Decide everything else yourself with sensible defaults, and list those decisions
-in the report.
-
-If `AskUserQuestion` is unavailable or returns no answer, take the safe
-path: leave the PR open and unmerged, and start your final message with the
-question.
+Unwatch any PR you're monitoring for this task, then use the harness's
+question tool. Include the PR link if available, the blocker, and options
+with your recommendation first. If the tool is unavailable or unanswered,
+leave the PR open and unmerged and lead your final message with the question.
+Decide everything else yourself and report those decisions.

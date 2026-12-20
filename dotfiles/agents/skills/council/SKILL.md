@@ -33,6 +33,12 @@ edit files while a delegate still reviews the same checkout. If the user's
 instructions mark a delegate as non-blocking, do not wait for it; treat a
 late result as feedback and do not record its score.
 
+Before the first code review, record the diff size with
+`git diff --shortstat <base>` against the merge base with the target branch
+(or the initial HEAD SHA for uncommitted work alone). Compare against the
+same SHA after each round of fixes. If fixes materially expand the PR,
+stop and ask the user to approve the wider scope before continuing.
+
 For a code review, agents do all of the verification; none of it falls to
 the user. Start each delegate with `isolation: "worktree"` at the head under
 review, so it can write and run repro tests without touching your checkout.
@@ -78,12 +84,10 @@ If a delegate gives no score, write `no score`. Do not invent one.
 If the PR is open, edit the description. Do not post a comment for this.
 If there is no PR, put the same results in the final reply only.
 
-If you agree with their recommendations, make the changes and request a fresh
-review after. A council ends when no delegate's latest round has a blocker or
-should-fix left. Nits don't start another round. Record the scores, but don't
-gate on them: a 9/10 can still carry a should-fix, and an 8/10 can hold only
-nits.
+Fix confirmed issues and start a fresh review round. Give each reviewer
+the original brief, outstanding findings, and the diff since the previous
+round. Ask them to verify fixes and review changed code for new issues.
 
-Do not let repeated reviews result in scope creep. It is your job to fight to
-keep scope limited. Never add tests or extract helpers only to satisfy nits or
-raise a score once real bugs are fixed.
+A council ends when no delegate's latest round has a blocker or should-fix
+left. Nits don't start another round. Record scores without gating on them.
+Never add tests or extract helpers just to satisfy nits or raise a score.
