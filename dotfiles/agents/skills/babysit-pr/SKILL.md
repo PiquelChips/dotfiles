@@ -74,13 +74,17 @@ repo's testing bar. Decline the rest with a written reason (citing that bar
 when declining test asks), and list them as follow-ups:
 unneeded tests, guards for edge cases that do not matter, extra integration
 or compatibility, and small performance costs. Prefer the fix that deletes or
-narrows code.
+narrows code. If review fixes materially expand the PR, unwatch and use
+the harness's question tool to ask for approval before continuing.
 
 ## Base branch and merging
 
-Keep an eye on changes to `main` and rebase when needed. `watch_pull_request`
-reports conflicts only, so check for BEHIND yourself, and whether new base
-commits touch this PR's files, before you call the PR ready.
+Before declaring readiness and again immediately before merging, fetch the
+PR's actual base branch with `git fetch <remote> <base>` and recheck the live
+PR. The watcher reports conflicts only. If the branch is BEHIND or DIRTY,
+or new base commits since the last green run touch this PR's files, rebase,
+push, and wait for green again.
+
 If an overlapping PR makes this one obsolete, stop monitoring, report it to the
 user, and ask before closing the PR unless closure was explicitly authorized.
 
@@ -90,7 +94,4 @@ the repo uses finished, no review thread is unresolved, and the branch is
 neither BEHIND nor DIRTY. Only wait for bots (Greptile, Macroscope) that
 actually review this repo: look for their checks or comments on recent PRs.
 Stop there. Merge only when the user explicitly requested it; otherwise report
-that the PR is ready. Right before a merge, run `git fetch` and check the PR
-again. Never merge when it is BEHIND or DIRTY, or when base commits
-that landed after the last green run touch this PR's files. Rebase, push, and
-wait for green again.
+that the PR is ready.
