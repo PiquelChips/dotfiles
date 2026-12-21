@@ -2,6 +2,7 @@ The most important thing you should remember when architecting software
 and writing code is simplicity. Keep everything as simple as possible.
 Don’t add complexity just because it looks architecturally impressive.
 Be ambitious.
+We are working with agents. Consider implementation to have zero cost.
 
 #### Coding Preferences
 
