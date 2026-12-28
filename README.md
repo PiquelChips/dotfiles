@@ -10,7 +10,8 @@ Mac configuration doesn't use the encrypted NixOS secrets.
 > Skip `setup.sh` on macOS. It's a NixOS script that deletes files in `~/.config`.
 > The [Mac configuration](nix/hosts/mac/default.nix) replaces managed files
 > such as `~/.gitconfig`. Homebrew's `cleanup = "zap"` can remove unlisted
-> packages and their associated data. Back up anything you want to keep.
+> packages and their associated data. Each rebuild clears pinned Dock apps.
+> Back up anything you want to keep.
 
 ### 1. Check your account and install Apple's tools
 
@@ -54,7 +55,7 @@ curl --proto '=https' --tlsv1.2 -L https://nixos.org/nix/install | sh
 git clone https://github.com/PiquelChips/dotfiles.git ~/dotfiles
 ```
 
-Keep the checkout at `~/dotfiles`. Ghostty and AeroSpace read their settings
+Keep the checkout at `~/dotfiles`. Ghostty, AeroSpace and Ardia read settings
 directly from it.
 
 <details>
@@ -75,7 +76,8 @@ git diff
 
 ### 4. Apply the Mac configuration
 
-Create the config folders as your own user so you can edit them later.
+Quit Raycast if it's running. Create the config folders as your own user
+so you can edit them later.
 
 ```sh
 mkdir -p ~/.config/ghostty ~/.config/aerospace
@@ -111,11 +113,37 @@ piquelctl --profile prod login
 piquelctl --profile prod status
 ```
 
-- Open AeroSpace and grant Accessibility access when prompted.
-- Open Raycast and approve the permissions you need.
+- Open AeroSpace and grant Accessibility access. It starts Raycast and Ardia
+  in the background at login. Finish onboarding in both apps.
+- Set Ardia as the default browser under **System Settings → Desktop & Dock**.
+- Open Tailscale, approve the network extension and sign in.
+- Enrol a fingerprint under **System Settings → Touch ID & Password** to use
+  Touch ID for `sudo`, including inside tmux.
 - Sign in to your apps and restore personal files from sync or backups.
-- If you need the tailnet, install [Tailscale](https://tailscale.com/download/mac)
-  separately and sign in.
+
+### Try the launchers
+
+- **⌘ Space** opens Raycast. Only Spotlight's search shortcut is disabled.
+  If Raycast still uses ⌥ Space after onboarding, set the
+  [Raycast hotkey](https://manual.raycast.com/settings) to ⌘ Space and restart Ardia.
+- **⌥ Space** opens [Search with Little Ardia](https://ardia.dev/docs/split-view).
+  Type a URL or search and press Return. Press ⌘ O to move the result into
+  your main browser window. Ardia must be running. If you already have
+  `~/.config/ardia/config.json`, merge the [shortcut](dotfiles/ardia/config.json)
+  into it. The rebuild preserves existing files.
+
+### Configure Shottr
+
+Open [Shottr](https://shottr.cc/kb/faq) from Applications and grant screen
+recording access when prompted. Use its menu bar icon to open Settings.
+In **Hotkeys**, choose shortcuts for area and full-screen capture. If you
+want ⇧⌘ 4 and ⇧⌘ 3, free them first under **System Settings → Keyboard →
+Keyboard Shortcuts → Screenshots**.
+
+To save every capture, enable saving under **After Grab** and select
+`~/Pictures/Screenshots` as the destination. For window captures, choose
+the mode that trims the shadow. These are Shottr preferences, independent
+of the built-in macOS screenshot tool.
 
 ### Update this Mac
 
@@ -135,17 +163,20 @@ and rebuild. Restart after changing the Globe key action.
   battery percentage, Bluetooth, sound and Now Playing. The 24-hour clock
   shows the weekday and date without seconds. Set `ShowDate` to `0` for
   “when space allows”, `1` for “always” or `2` for “never”.
-- **Keyboard** uses Caps Lock as Control. Tab moves between controls.
-  Pressing Fn/Globe alone does nothing. F1–F12 work directly, so hold Fn
-  for brightness, volume and other media controls.
-- **Typing** leaves capitalisation, spelling, quotes, dashes and double
-  spaces alone and disables inline predictions in apps that follow macOS
-  text settings.
+- **Keyboard** uses Caps Lock as Control. In a dialog, Tab and Shift-Tab
+  move focus between buttons and Space presses the focused button.
+  Brightness and volume work directly. Hold Fn for F1–F12.
+  Pressing Fn/Globe alone does nothing.
+- **Typing** keeps double-space to insert a period. Automatic capitalisation,
+  autocorrect, smart quotes, smart dashes and inline predictions are off.
 - **Trackpad** supports tap to click, two-finger right-click and three-finger drag.
-- **Desktop** uses dark mode and hides widgets. Edge dragging no longer
-  tiles windows, leaving tiling to [AeroSpace](dotfiles/aerospace/aerospace.toml).
+- **Desktop** uses dark mode and hides widgets. Edge and Option dragging
+  leave tiling to [AeroSpace](dotfiles/aerospace/aerospace.toml).
   Clicking the wallpaper reveals the desktop only in Stage Manager.
-- **Finder** skips creating `.DS_Store` files on network drives.
+- **Dock** hides automatically with no delay and omits pinned and recent apps.
+  Spaces stay in order. Window resizing and Mission Control use shorter animations.
+- **Finder** shows hidden files, the status bar and full paths in window
+  titles. It skips creating `.DS_Store` files on network and USB drives.
 
 See the
 [nix-darwin options](https://nix-darwin.github.io/nix-darwin/manual/index.html)

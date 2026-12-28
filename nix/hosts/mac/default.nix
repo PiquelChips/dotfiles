@@ -48,6 +48,11 @@ let
 
       networking.hostName = "piquel-darwin";
 
+      security.pam.services.sudo_local = {
+        touchIdAuth = true;
+        reattach = true;
+      };
+
       programs.zsh.enable = true;
       environment = {
         shells = [ pkgs.zsh ];
@@ -80,6 +85,10 @@ let
 
       system = {
         activationScripts.postActivation.text = ''
+          # Disable only Spotlight's Command-Space shortcut, preserving the other shortcuts.
+          launchctl asuser "$(id -u ronan)" sudo -H -u ronan /usr/bin/defaults write \
+            com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 64 '<dict><key>enabled</key><false/></dict>'
+
           ln -sfn "/etc/gitconfig" "/Users/ronan/.gitconfig"
           chown -h ronan:staff "/Users/ronan/.gitconfig"
 
@@ -94,6 +103,15 @@ let
           mkdir -p "/Users/ronan/.config/aerospace"
           ln -sfn "/Users/ronan/dotfiles/dotfiles/aerospace/aerospace.toml" "/Users/ronan/.config/aerospace/aerospace.toml"
           chown -h ronan:staff "/Users/ronan/.config/aerospace/aerospace.toml"
+
+          ardiaConfig="/Users/ronan/.config/ardia/config.json"
+          ardiaSource="/Users/ronan/dotfiles/dotfiles/ardia/config.json"
+          if [[ ! -e "$ardiaConfig" && ! -L "$ardiaConfig" ]]; then
+            sudo -u ronan mkdir -p "$(dirname "$ardiaConfig")"
+            sudo -u ronan ln -s "$ardiaSource" "$ardiaConfig"
+          elif [[ ! "$ardiaConfig" -ef "$ardiaSource" ]]; then
+            echo "Keeping $ardiaConfig. Merge the shortcut from $ardiaSource to enable Option-Space." >&2
+          fi
         '';
         primaryUser = "ronan";
         stateVersion = 6;
@@ -111,12 +129,26 @@ let
             NowPlaying = true;
             Sound = true;
           };
-          desktopservices.DSDontWriteNetworkStores = true;
-          dock.autohide = true;
+          CustomUserPreferences."com.raycast.macos".raycastGlobalHotkey = "Command-49";
+          desktopservices = {
+            DSDontWriteNetworkStores = true;
+            DSDontWriteUSBStores = true;
+          };
+          dock = {
+            autohide = true;
+            autohide-delay = 0.0;
+            expose-animation-duration = 0.1;
+            mru-spaces = false;
+            persistent-apps = [ ];
+            show-recents = false;
+          };
           finder = {
             AppleShowAllExtensions = true;
+            AppleShowAllFiles = true;
             FXPreferredViewStyle = "Nlsv";
             ShowPathbar = true;
+            ShowStatusBar = true;
+            _FXShowPosixPathInTitle = true;
           };
           hitoolbox.AppleFnUsageType = "Do Nothing";
           menuExtraClock = {
@@ -134,13 +166,14 @@ let
             NSAutomaticCapitalizationEnabled = false;
             NSAutomaticDashSubstitutionEnabled = false;
             NSAutomaticInlinePredictionEnabled = false;
-            NSAutomaticPeriodSubstitutionEnabled = false;
+            NSAutomaticPeriodSubstitutionEnabled = true;
             NSAutomaticQuoteSubstitutionEnabled = false;
             NSAutomaticSpellingCorrectionEnabled = false;
             NSStatusItemSpacing = 8;
             NSStatusItemSelectionPadding = 4;
+            NSWindowResizeTime = 0.1;
             _HIHideMenuBar = false;
-            "com.apple.keyboard.fnState" = true;
+            "com.apple.keyboard.fnState" = false;
           };
           trackpad = {
             Clicking = true;
@@ -150,6 +183,7 @@ let
           WindowManager = {
             EnableStandardClickToShowDesktop = false;
             EnableTilingByEdgeDrag = false;
+            EnableTilingOptionAccelerator = false;
             EnableTopTilingByEdgeDrag = false;
             StandardHideWidgets = true;
           };
@@ -165,8 +199,10 @@ let
         };
         casks = [
           # Env
+          "ardia-browser/tap/ardia"
           "zen"
           "raycast"
+          "tailscale-app"
           "nikitabobko/tap/aerospace"
           "ladybird"
 

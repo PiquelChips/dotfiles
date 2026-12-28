@@ -2,6 +2,10 @@ config-version = 2
 
 start-at-login = true
 auto-reload-config = true
+after-startup-command = [
+    'exec-and-forget open -gj -a Raycast',
+    'exec-and-forget open -gj -a Ardia',
+]
 
 enable-normalization-flatten-containers = true
 enable-normalization-opposite-orientation-for-nested-containers = true
@@ -39,7 +43,6 @@ persistent-workspaces = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10']
 10 = ['secondary', 'main']
 
 [mode.main.binding]
-cmd-space = 'exec-and-forget open -a Raycast'
 cmd-enter = 'exec-and-forget open -na Ghostty'
 ctrl-cmd-v = 'layout floating tiling'
 ctrl-cmd-f = 'fullscreen --no-outer-gaps'
