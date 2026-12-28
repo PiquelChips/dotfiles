@@ -102,16 +102,56 @@ let
           remapCapsLockToControl = true;
         };
         defaults = {
+          controlcenter = {
+            AirDrop = false;
+            BatteryShowPercentage = true;
+            Bluetooth = true;
+            Display = false;
+            FocusModes = false;
+            NowPlaying = true;
+            Sound = true;
+          };
+          desktopservices.DSDontWriteNetworkStores = true;
           dock.autohide = true;
           finder = {
             AppleShowAllExtensions = true;
             FXPreferredViewStyle = "Nlsv";
             ShowPathbar = true;
           };
+          hitoolbox.AppleFnUsageType = "Do Nothing";
+          menuExtraClock = {
+            Show24Hour = true;
+            ShowDate = 1;
+            ShowDayOfWeek = true;
+            ShowSeconds = false;
+          };
           NSGlobalDomain = {
+            AppleInterfaceStyle = "Dark";
+            AppleKeyboardUIMode = 2;
             ApplePressAndHoldEnabled = false;
             InitialKeyRepeat = 15;
             KeyRepeat = 2;
+            NSAutomaticCapitalizationEnabled = false;
+            NSAutomaticDashSubstitutionEnabled = false;
+            NSAutomaticInlinePredictionEnabled = false;
+            NSAutomaticPeriodSubstitutionEnabled = false;
+            NSAutomaticQuoteSubstitutionEnabled = false;
+            NSAutomaticSpellingCorrectionEnabled = false;
+            NSStatusItemSpacing = 8;
+            NSStatusItemSelectionPadding = 4;
+            _HIHideMenuBar = false;
+            "com.apple.keyboard.fnState" = true;
+          };
+          trackpad = {
+            Clicking = true;
+            TrackpadRightClick = true;
+            TrackpadThreeFingerDrag = true;
+          };
+          WindowManager = {
+            EnableStandardClickToShowDesktop = false;
+            EnableTilingByEdgeDrag = false;
+            EnableTopTilingByEdgeDrag = false;
+            StandardHideWidgets = true;
           };
         };
       };
