@@ -136,7 +136,6 @@ let
             NowPlaying = true;
             Sound = true;
           };
-          CustomUserPreferences."com.raycast.macos".raycastGlobalHotkey = "Command-49";
           desktopservices = {
             DSDontWriteNetworkStores = true;
             DSDontWriteUSBStores = true;

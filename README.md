@@ -16,30 +16,28 @@ xcode-select --install
 
 ### 2. Install Homebrew and Nix
 
-Wait for each installer to finish. Fetch AeroSpace’s tap before Git switches
-GitHub URLs to SSH.
+Wait for each installer to finish.
 
 ```sh
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 ```
 
 ```sh
-/opt/homebrew/bin/brew tap nikitabobko/tap
-```
-
-```sh
 curl --proto '=https' --tlsv1.2 -L https://nixos.org/nix/install | sh
 ```
 
-### 3. Quit and reopen Terminal, then clone into `~/dotfiles`
+### 3. Sign in to GitHub and clone the dotfiles
+
+Quit and reopen Terminal. Let GitHub CLI create and upload an SSH key
+if prompted. Homebrew also uses SSH during setup.
 
 ```sh
-git clone https://github.com/PiquelChips/dotfiles.git ~/dotfiles
+nix --extra-experimental-features "nix-command flakes" shell nixpkgs#gh \
+  -c gh auth login --hostname github.com --git-protocol ssh --web
+git clone git@github.com:PiquelChips/dotfiles.git ~/dotfiles
 ```
 
 ### 4. Apply the configuration
-
-Quit Raycast if it's running.
 
 ```sh
 sudo nix --extra-experimental-features "nix-command flakes" \
@@ -50,19 +48,17 @@ If files in `/etc` conflict, follow the backup instructions and repeat step 4.
 
 ### 5. Restart the Mac and open Ghostty
 
-Let GitHub CLI create and upload an SSH key if prompted.
-
 ```sh
-gh auth login --hostname github.com --git-protocol ssh --web
 rustup default stable
 rustup component add rust-analyzer clippy rustfmt
 piquelctl --profile prod login
 ```
 
 - Grant AeroSpace Accessibility access and sign in to Tailscale.
-- Set Ardia as the default browser. Use ⌘ Space for Raycast and ⌥ Space for Ardia.
+- In **Raycast → Settings → General**, set **Raycast Hotkey** to ⌘ Space.
+  Restart Ardia for ⌥ Space and set it as the default browser.
 - Give Shottr Screen Recording access and, for scrolling, Accessibility.
-  Save to `~/Pictures/Screenshots`.
+  Allow deep links on first capture and save to `~/Pictures/Screenshots`.
   Use ⇧⌘S for an area, ⌃⇧S for other captures and ⇧⌘O for text.
 
 ### Update this Mac
