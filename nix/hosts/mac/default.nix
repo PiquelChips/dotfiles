@@ -85,9 +85,13 @@ let
 
       system = {
         activationScripts.postActivation.text = ''
-          # Disable only Spotlight's Command-Space shortcut, preserving the other shortcuts.
+          # Free Command-Space for Raycast and Shift-Command-3 through 6 for AeroSpace.
+          disabled='<dict><key>enabled</key><false/></dict>'
           launchctl asuser "$(id -u ronan)" sudo -H -u ronan /usr/bin/defaults write \
-            com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 64 '<dict><key>enabled</key><false/></dict>'
+            com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add \
+            64 "$disabled" 28 "$disabled" 30 "$disabled" 184 "$disabled" 181 "$disabled"
+
+          sudo -u ronan mkdir -p "/Users/ronan/Pictures/Screenshots"
 
           ln -sfn "/etc/gitconfig" "/Users/ronan/.gitconfig"
           chown -h ronan:staff "/Users/ronan/.gitconfig"

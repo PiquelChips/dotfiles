@@ -5,6 +5,7 @@ auto-reload-config = true
 after-startup-command = [
     'exec-and-forget open -gj -a Raycast',
     'exec-and-forget open -gj -a Ardia',
+    'exec-and-forget open -gj -a Shottr',
 ]
 
 enable-normalization-flatten-containers = true
@@ -44,6 +45,10 @@ persistent-workspaces = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10']
 
 [mode.main.binding]
 cmd-enter = 'exec-and-forget open -na Ghostty'
+cmd-shift-s = 'exec-and-forget ~/dotfiles/dotfiles/aerospace/shottr area'
+ctrl-shift-s = 'exec-and-forget ~/dotfiles/dotfiles/aerospace/shottr'
+cmd-shift-o = 'exec-and-forget open shottr://ocr'
+
 ctrl-cmd-v = 'layout floating tiling'
 ctrl-cmd-f = 'fullscreen --no-outer-gaps'
 

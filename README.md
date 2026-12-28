@@ -113,8 +113,8 @@ piquelctl --profile prod login
 piquelctl --profile prod status
 ```
 
-- Open AeroSpace and grant Accessibility access. It starts Raycast and Ardia
-  in the background at login. Finish onboarding in both apps.
+- Open AeroSpace and grant Accessibility access. It starts Raycast, Ardia
+  and Shottr in the background at login. Finish onboarding in each app.
 - Set Ardia as the default browser under **System Settings → Desktop & Dock**.
 - Open Tailscale, approve the network extension and sign in.
 - Enrol a fingerprint under **System Settings → Touch ID & Password** to use
@@ -132,18 +132,25 @@ piquelctl --profile prod status
   `~/.config/ardia/config.json`, merge the [shortcut](dotfiles/ardia/config.json)
   into it. The rebuild preserves existing files.
 
-### Configure Shottr
+### Take screenshots with Shottr
 
-Open [Shottr](https://shottr.cc/kb/faq) from Applications and grant screen
-recording access when prompted. Use its menu bar icon to open Settings.
-In **Hotkeys**, choose shortcuts for area and full-screen capture. If you
-want ⇧⌘ 4 and ⇧⌘ 3, free them first under **System Settings → Keyboard →
-Keyboard Shortcuts → Screenshots**.
+Grant [Shottr](https://shottr.cc/kb/startguide) screen recording access.
+Press **⇧⌘S** and drag to select an area. On the first save, choose
+`~/Pictures/Screenshots`. The rebuild creates this folder. For scrolling
+captures, grant Shottr Accessibility access when prompted. To omit window
+shadows, select the option to trim shadows in Shottr settings.
 
-To save every capture, enable saving under **After Grab** and select
-`~/Pictures/Screenshots` as the destination. For window captures, choose
-the mode that trims the shadow. These are Shottr preferences, independent
-of the built-in macOS screenshot tool.
+| Shortcut | Action |
+| --- | --- |
+| ⇧⌘S | Capture a selected area |
+| ⌃⇧S | Choose full screen, window or scrolling capture. Press Esc to cancel. |
+| ⇧⌘O | Select text in an image and copy it to the clipboard using OCR |
+
+[AeroSpace](dotfiles/aerospace/aerospace.toml) handles these shortcuts.
+Leave them unassigned in Shottr. The [capture script](dotfiles/aerospace/shottr)
+copies and saves each screenshot. The rebuild disables macOS screenshot
+shortcuts on ⇧⌘3–6 so ⇧⌘0–9 can move windows between workspaces.
+Use app menus for commands that share these shortcuts, such as Save As.
 
 ### Update this Mac
 
