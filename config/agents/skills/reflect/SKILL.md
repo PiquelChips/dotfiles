@@ -26,7 +26,7 @@ backlog for the `correct` skill, not into prose.
 ## Destinations
 
 - **Global skills:** edit them in the dotfiles repository, under
-  `dotfiles/agents/skills/<skill>/`. Never edit the installed copies in
+  `config/agents/skills/<skill>/`. Never edit the installed copies in
   `~/.claude/skills`, `~/.gemini/config/skills` or `~/.agents/skills`.
 - **A repository's own skills:** its `.agents/skills/<skill>/`.
 - **`standard`, `cleanup` and `docs`:** synced from `sourceorigin-standard`.

@@ -44,8 +44,8 @@ persistent-workspaces = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10']
 
 [mode.main.binding]
 cmd-enter = 'exec-and-forget open -na Ghostty'
-cmd-shift-s = 'exec-and-forget ~/dotfiles/dotfiles/aerospace/shottr area'
-ctrl-shift-s = 'exec-and-forget ~/dotfiles/dotfiles/aerospace/shottr'
+cmd-shift-s = 'exec-and-forget ~/dotfiles/config/aerospace/shottr area'
+ctrl-shift-s = 'exec-and-forget ~/dotfiles/config/aerospace/shottr'
 cmd-shift-o = 'exec-and-forget open shottr://ocr'
 
 ctrl-cmd-v = 'layout floating tiling'

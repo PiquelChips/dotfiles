@@ -75,13 +75,7 @@ let
         default_session = {
           windows = [
             { commands = [ "vim ." ]; }
-            {
-              commands = [
-                "git pull"
-                "nix flake update"
-                "sudo nixos-rebuild switch --flake .#piquel"
-              ];
-            }
+            { commands = [ "just --list" ]; }
             { commands = [ "btop" ]; }
           ];
         };
