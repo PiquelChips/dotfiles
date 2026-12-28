@@ -1,0 +1,13 @@
+#!/bin/zsh -ef
+
+capture=$1
+if [[ -z $capture ]]; then
+    capture=$(osascript -e '
+        set modes to {"Fullscreen", "Window", "Scrolling"}
+        choose from list modes with title "Shottr" with prompt "Capture" default items {"Fullscreen"}
+    ')
+    [[ $capture == false ]] && exit 0
+    sleep 0.2
+fi
+
+open "shottr://grab/${capture:l}?then=copy,save"

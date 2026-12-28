@@ -1,27 +1,87 @@
-# dotfiles
-My dotfiles
+# Dotfiles
 
-## Setup machine
+## Set up a new Mac
 
-- ```nix-shell -p git --run "git clone https://github.com/PiquelChips/dotfiles ~"```
-- ```sh dotfiles/setup.sh```
+Use Apple Silicon and an admin account named `ronan`.
 
-## Setup macOS
+> [!WARNING]
+> Skip `setup.sh` on macOS. It deletes files in `~/.config`. Rebuilds replace
+> `~/.gitconfig`, clear Dock pins and can remove unlisted Homebrew apps and data.
 
-- Install Nix or Lix.
-- Install Homebrew if you want nix-darwin to manage GUI casks.
-- Clone this repo.
-- Apply the Darwin configuration:
-
-  ```sh
-  sudo nix --extra-experimental-features "nix-command flakes" run github:nix-darwin/nix-darwin/master#darwin-rebuild -- switch --flake .#mac
-  ```
-
-After the first switch, update with:
+### 1. Install Apple's command line tools
 
 ```sh
-sudo darwin-rebuild switch --flake .#mac
+xcode-select --install
 ```
+
+### 2. Install Homebrew and Nix
+
+Wait for each installer to finish.
+
+```sh
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+```
+
+```sh
+curl --proto '=https' --tlsv1.2 -L https://nixos.org/nix/install | sh
+```
+
+### 3. Sign in to GitHub and clone the dotfiles
+
+Quit and reopen Terminal. Let GitHub CLI create and upload an SSH key
+if prompted. Homebrew also uses SSH during setup.
+
+```sh
+nix --extra-experimental-features "nix-command flakes" shell nixpkgs#gh \
+  -c gh auth login --hostname github.com --git-protocol ssh --web
+git clone git@github.com:PiquelChips/dotfiles.git ~/dotfiles
+```
+
+### 4. Apply the configuration
+
+```sh
+sudo nix --extra-experimental-features "nix-command flakes" \
+  run github:nix-darwin/nix-darwin/master#darwin-rebuild -- switch --flake "$HOME/dotfiles#mac"
+```
+
+If files in `/etc` conflict, follow the backup instructions and repeat step 4.
+
+### 5. Restart the Mac and open Ghostty
+
+```sh
+rustup default stable
+rustup component add rust-analyzer clippy rustfmt
+piquelctl --profile prod login
+```
+
+- Grant AeroSpace Accessibility access and sign in to Tailscale.
+- In **Raycast → Settings → General**, set **Raycast Hotkey** to ⌘ Space.
+  Restart Ardia for ⌥ Space and set it as the default browser.
+- Give Shottr Screen Recording access and, for scrolling, Accessibility.
+  Allow deep links on first capture and save to `~/Pictures/Screenshots`.
+  Use ⇧⌘S for an area, ⌃⇧S for other captures and ⇧⌘O for text.
+
+### Update this Mac
+
+```sh
+git -C ~/dotfiles pull --ff-only
+sudo darwin-rebuild switch --flake "$HOME/dotfiles#mac"
+```
+
+For local edits, run only the second command. Set `networking.hostName` and
+`system.defaults` in the [Mac configuration](nix/hosts/mac/default.nix).
+
+## Set up NixOS
+
+**Back up `~/.config` first.** [The setup script](setup.sh) removes its
+non-hidden contents before linking the dotfiles.
+
+```sh
+nix-shell -p git --run 'git clone https://github.com/PiquelChips/dotfiles ~/dotfiles'
+sh ~/dotfiles/setup.sh
+```
+
+To update NixOS, run `sudo nixos-rebuild switch --flake ~/dotfiles#piquel --upgrade`.
 
 ## piqueld
 
@@ -110,11 +170,6 @@ operators.
 
 - Microsoft 365
 - Printing & Scanning
-
-## Update
-
-- Linux: `sudo nixos-rebuild switch --flake .#piquel --upgrade`
-- macOS: `sudo darwin-rebuild switch --flake .#mac`
 
 ## Cargo worktree cleanup on NixOS
 

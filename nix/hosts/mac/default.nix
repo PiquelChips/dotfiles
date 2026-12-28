@@ -2,6 +2,7 @@
 let
   macModule =
     {
+      config,
       pkgs,
       lib,
       ...
@@ -47,6 +48,12 @@ let
       };
 
       networking.hostName = "piquel-darwin";
+      networking.computerName = config.networking.hostName;
+
+      security.pam.services.sudo_local = {
+        touchIdAuth = true;
+        reattach = true;
+      };
 
       programs.zsh.enable = true;
       environment = {
@@ -80,20 +87,38 @@ let
 
       system = {
         activationScripts.postActivation.text = ''
+          # Free Command-Space for Raycast and Shift-Command-3 through 6 for AeroSpace.
+          disabled='<dict><key>enabled</key><false/></dict>'
+          launchctl asuser "$(id -u ronan)" sudo -H -u ronan /usr/bin/defaults write \
+            com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add \
+            64 "$disabled" 28 "$disabled" 30 "$disabled" 184 "$disabled" 181 "$disabled"
+
+          sudo -u ronan mkdir -p \
+            "/Users/ronan/Pictures/Screenshots" \
+            "/Users/ronan/.config/ghostty" \
+            "/Users/ronan/Library/Application Support/com.mitchellh.ghostty" \
+            "/Users/ronan/.config/aerospace"
+
           ln -sfn "/etc/gitconfig" "/Users/ronan/.gitconfig"
           chown -h ronan:staff "/Users/ronan/.gitconfig"
 
-          mkdir -p "/Users/ronan/.config/ghostty"
           ln -sfn "/Users/ronan/dotfiles/dotfiles/ghostty/config.ghostty" "/Users/ronan/.config/ghostty/config.ghostty"
           chown -h ronan:staff "/Users/ronan/.config/ghostty/config.ghostty"
 
-          mkdir -p "/Users/ronan/Library/Application Support/com.mitchellh.ghostty"
           ln -sfn "/Users/ronan/dotfiles/dotfiles/ghostty/config.ghostty" "/Users/ronan/Library/Application Support/com.mitchellh.ghostty/config.ghostty"
           chown -h ronan:staff "/Users/ronan/Library/Application Support/com.mitchellh.ghostty/config.ghostty"
 
-          mkdir -p "/Users/ronan/.config/aerospace"
           ln -sfn "/Users/ronan/dotfiles/dotfiles/aerospace/aerospace.toml" "/Users/ronan/.config/aerospace/aerospace.toml"
           chown -h ronan:staff "/Users/ronan/.config/aerospace/aerospace.toml"
+
+          ardiaConfig="/Users/ronan/.config/ardia/config.json"
+          ardiaSource="/Users/ronan/dotfiles/dotfiles/ardia/config.json"
+          if [[ ! -e "$ardiaConfig" && ! -L "$ardiaConfig" ]]; then
+            sudo -u ronan mkdir -p "$(dirname "$ardiaConfig")"
+            sudo -u ronan ln -s "$ardiaSource" "$ardiaConfig"
+          elif [[ ! "$ardiaConfig" -ef "$ardiaSource" ]]; then
+            echo "Keeping $ardiaConfig. Merge the shortcut from $ardiaSource to enable Option-Space." >&2
+          fi
         '';
         primaryUser = "ronan";
         stateVersion = 6;
@@ -102,16 +127,72 @@ let
           remapCapsLockToControl = true;
         };
         defaults = {
-          dock.autohide = true;
+          controlcenter = {
+            AirDrop = false;
+            BatteryShowPercentage = true;
+            Bluetooth = true;
+            Display = false;
+            FocusModes = false;
+            NowPlaying = true;
+            Sound = true;
+          };
+          desktopservices = {
+            DSDontWriteNetworkStores = true;
+            DSDontWriteUSBStores = true;
+          };
+          dock = {
+            autohide = true;
+            autohide-delay = 0.0;
+            expose-animation-duration = 0.1;
+            mru-spaces = false;
+            persistent-apps = [ ];
+            show-recents = false;
+          };
           finder = {
             AppleShowAllExtensions = true;
+            AppleShowAllFiles = true;
             FXPreferredViewStyle = "Nlsv";
             ShowPathbar = true;
+            ShowStatusBar = true;
+            _FXShowPosixPathInTitle = true;
+          };
+          hitoolbox.AppleFnUsageType = "Do Nothing";
+          menuExtraClock = {
+            Show24Hour = true;
+            ShowDate = 1;
+            ShowDayOfWeek = true;
+            ShowSeconds = false;
           };
           NSGlobalDomain = {
+            AppleInterfaceStyle = "Dark";
+            AppleKeyboardUIMode = 2;
             ApplePressAndHoldEnabled = false;
             InitialKeyRepeat = 15;
             KeyRepeat = 2;
+            NSAutomaticCapitalizationEnabled = false;
+            NSAutomaticDashSubstitutionEnabled = false;
+            NSAutomaticInlinePredictionEnabled = false;
+            NSAutomaticPeriodSubstitutionEnabled = true;
+            NSAutomaticQuoteSubstitutionEnabled = false;
+            NSAutomaticSpellingCorrectionEnabled = false;
+            NSStatusItemSpacing = 8;
+            NSStatusItemSelectionPadding = 4;
+            NSWindowResizeTime = 0.1;
+            _HIHideMenuBar = false;
+            "com.apple.keyboard.fnState" = false;
+          };
+          smb.NetBIOSName = config.networking.hostName;
+          trackpad = {
+            Clicking = true;
+            TrackpadRightClick = true;
+            TrackpadThreeFingerDrag = true;
+          };
+          WindowManager = {
+            EnableStandardClickToShowDesktop = false;
+            EnableTilingByEdgeDrag = false;
+            EnableTilingOptionAccelerator = false;
+            EnableTopTilingByEdgeDrag = false;
+            StandardHideWidgets = true;
           };
         };
       };
@@ -125,8 +206,10 @@ let
         };
         casks = [
           # Env
+          "ardia"
           "zen"
           "raycast"
+          "tailscale-app"
           "nikitabobko/tap/aerospace"
           "ladybird"
 
