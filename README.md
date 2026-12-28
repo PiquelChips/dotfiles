@@ -68,7 +68,8 @@ piquelctl --profile prod login
 
 - Grant AeroSpace Accessibility access and sign in to Tailscale.
 - Set Ardia as the default browser. Use ⌘ Space for Raycast and ⌥ Space for Ardia.
-- Grant Shottr screen recording access and save to `~/Pictures/Screenshots`.
+- Give Shottr Screen Recording access and, for scrolling, Accessibility.
+  Save to `~/Pictures/Screenshots`.
   Use ⇧⌘S for an area, ⌃⇧S for other captures and ⇧⌘O for text.
 
 ### Update this Mac
