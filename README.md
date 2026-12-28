@@ -163,8 +163,13 @@ For local configuration changes, skip the pull and run the rebuild.
 
 ### Customise macOS
 
-Edit `system.defaults` in the [Mac configuration](nix/hosts/mac/default.nix)
-and rebuild. Restart after changing the Globe key action.
+To rename the Mac, change `networking.hostName` in the
+[Mac configuration](nix/hosts/mac/default.nix) and rebuild. The display
+name, Terminal hostname, Bonjour name (`piquel-darwin.local`) and Windows
+file sharing name all follow this setting.
+
+For desktop preferences, edit `system.defaults` and rebuild. Restart after
+changing the Globe key action.
 
 - **Menu bar** stays visible on the desktop with tighter icon spacing,
   battery percentage, Bluetooth, sound and Now Playing. The 24-hour clock

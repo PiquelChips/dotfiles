@@ -2,6 +2,7 @@
 let
   macModule =
     {
+      config,
       pkgs,
       lib,
       ...
@@ -47,6 +48,7 @@ let
       };
 
       networking.hostName = "piquel-darwin";
+      networking.computerName = config.networking.hostName;
 
       security.pam.services.sudo_local = {
         touchIdAuth = true;
@@ -179,6 +181,7 @@ let
             _HIHideMenuBar = false;
             "com.apple.keyboard.fnState" = false;
           };
+          smb.NetBIOSName = config.networking.hostName;
           trackpad = {
             Clicking = true;
             TrackpadRightClick = true;
