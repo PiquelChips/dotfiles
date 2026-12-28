@@ -16,10 +16,15 @@ xcode-select --install
 
 ### 2. Install Homebrew and Nix
 
-Wait for each installer to finish.
+Wait for each installer to finish. Fetch AeroSpace’s tap before Git switches
+GitHub URLs to SSH.
 
 ```sh
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+```
+
+```sh
+/opt/homebrew/bin/brew tap nikitabobko/tap
 ```
 
 ```sh

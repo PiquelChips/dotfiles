@@ -206,7 +206,7 @@ let
         };
         casks = [
           # Env
-          "ardia-browser/tap/ardia"
+          "ardia"
           "zen"
           "raycast"
           "tailscale-app"
