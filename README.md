@@ -37,18 +37,11 @@ curl --proto '=https' --tlsv1.2 -L https://nixos.org/nix/install | sh
 git clone https://github.com/PiquelChips/dotfiles.git ~/dotfiles
 ```
 
-If your account name differs, replace `ronan` in the Mac modules.
+### 4. Apply the configuration
+
+Quit Raycast if it's running.
 
 ```sh
-cd ~/dotfiles
-sed -i '' "s/ronan/$(whoami)/g" nix/hosts/mac/default.nix \
-  nix/modules/agent-tools.nix nix/modules/cargo.nix
-```
-
-### 4. Quit Raycast and apply the configuration
-
-```sh
-mkdir -p ~/.config/ghostty ~/.config/aerospace
 sudo nix --extra-experimental-features "nix-command flakes" \
   run github:nix-darwin/nix-darwin/master#darwin-rebuild -- switch --flake "$HOME/dotfiles#mac"
 ```

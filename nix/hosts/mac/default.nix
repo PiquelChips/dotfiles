@@ -93,20 +93,21 @@ let
             com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add \
             64 "$disabled" 28 "$disabled" 30 "$disabled" 184 "$disabled" 181 "$disabled"
 
-          sudo -u ronan mkdir -p "/Users/ronan/Pictures/Screenshots"
+          sudo -u ronan mkdir -p \
+            "/Users/ronan/Pictures/Screenshots" \
+            "/Users/ronan/.config/ghostty" \
+            "/Users/ronan/Library/Application Support/com.mitchellh.ghostty" \
+            "/Users/ronan/.config/aerospace"
 
           ln -sfn "/etc/gitconfig" "/Users/ronan/.gitconfig"
           chown -h ronan:staff "/Users/ronan/.gitconfig"
 
-          mkdir -p "/Users/ronan/.config/ghostty"
           ln -sfn "/Users/ronan/dotfiles/dotfiles/ghostty/config.ghostty" "/Users/ronan/.config/ghostty/config.ghostty"
           chown -h ronan:staff "/Users/ronan/.config/ghostty/config.ghostty"
 
-          mkdir -p "/Users/ronan/Library/Application Support/com.mitchellh.ghostty"
           ln -sfn "/Users/ronan/dotfiles/dotfiles/ghostty/config.ghostty" "/Users/ronan/Library/Application Support/com.mitchellh.ghostty/config.ghostty"
           chown -h ronan:staff "/Users/ronan/Library/Application Support/com.mitchellh.ghostty/config.ghostty"
 
-          mkdir -p "/Users/ronan/.config/aerospace"
           ln -sfn "/Users/ronan/dotfiles/dotfiles/aerospace/aerospace.toml" "/Users/ronan/.config/aerospace/aerospace.toml"
           chown -h ronan:staff "/Users/ronan/.config/aerospace/aerospace.toml"
 
