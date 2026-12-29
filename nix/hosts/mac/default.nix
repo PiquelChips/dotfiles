@@ -55,6 +55,16 @@ let
         reattach = true;
       };
 
+      programs.ssh.extraConfig = ''
+        Host ovh-1 nixosbtw nixobtw piquel-pi pi
+          User piquel
+        Host nixobtw
+          HostName nixosbtw
+        Host pi
+          HostName piquel-pi
+        Host *
+      '';
+
       programs.zsh.enable = true;
       environment = {
         shells = [ pkgs.zsh ];

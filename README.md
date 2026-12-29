@@ -61,6 +61,22 @@ piquelctl --profile prod login
   Allow deep links on first capture. Use ⇧⌘S for an area, ⌃⇧S for other
   captures and ⇧⌘O for text. In the editor, press ⌘C to copy or ⌘S to save.
 
+### SSH with the YubiKey
+
+Sign in to Tailscale and plug in the enrolled YubiKey. On a new Mac, restore
+its SSH handle once using Nix's OpenSSH. The signing key stays on the YubiKey.
+
+```sh
+mkdir -p -m 700 ~/.ssh
+cd ~/.ssh
+/run/current-system/sw/bin/ssh-keygen -K
+mv -n id_ed25519_sk_rk_piquel id_ed25519_sk
+mv -n id_ed25519_sk_rk_piquel.pub id_ed25519_sk.pub
+ssh ovh-1
+```
+
+Touch the key when it flashes. Use `ssh nixosbtw` or `ssh pi` for the other hosts.
+
 ### Update this Mac
 
 ```sh
