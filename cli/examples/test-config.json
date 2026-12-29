@@ -1,0 +1,75 @@
+{
+    "projects_dir": "~/Projects",
+    "worktrees_dir": "~/.piquel/worktrees",
+    "default_session": "default",
+    "sessions": {
+        "default": {
+            "windows": [
+                {
+                    "name": "editor",
+                    "commands": [
+                        "vim ."
+                    ]
+                },
+                {
+                    "name": "git",
+                    "commands": [
+                        "git pull"
+                    ]
+                }
+            ]
+        },
+        "rust": {
+            "windows": [
+                {
+                    "name": "editor",
+                    "commands": [
+                        "vim ."
+                    ]
+                },
+                {
+                    "name": "rust",
+                    "commands": [
+                        "git pull",
+                        "cargo clippy"
+                    ]
+                }
+            ]
+        }
+    },
+    "machines": [
+        {
+            "name": "pi",
+            "address": "100.96.91.58",
+            "username": "piquel"
+        }
+    ],
+    "projects": [
+        {
+            "repository": "git@github.com:PiquelChips/dotfiles.git",
+            "default_session": {
+                "windows": [
+                    {
+                        "name": "editor",
+                        "commands": [
+                            "vim ."
+                        ]
+                    },
+                    {
+                        "name": "rust",
+                        "commands": [
+                            "git pull",
+                            "cd cli && cargo clippy"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "repository": "git@github.com:DirkEngine/DirkEngine.git",
+            "name": "dirkengine",
+            "path": "~/Projects/DirkEngine",
+            "default_session": "rust"
+        }
+    ]
+}

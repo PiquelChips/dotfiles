@@ -1,5 +1,8 @@
 # Dotfiles
 
+The [piquel CLI](cli/) lives here alongside its Nix configuration.
+Build it with `nix build .#piquel` and run `just cli check-changed` to check your changes.
+
 ## Set up a new Mac
 
 Use Apple Silicon and an admin account named `ronan`.
@@ -140,6 +143,22 @@ the [Linux](nix/hosts/linux) or [Mac](nix/hosts/darwin) defaults. Keep hardware,
 secrets and machine-specific services in the host module. Stage new files
 with `git add nix/hosts` before running `just check <hostname>` so the flake
 can read them.
+
+Set `ssh.enable = true;` in a host entry to use its name and account with
+`piquel ssh connect` and OpenSSH. This only configures clients. The machine
+must already accept SSH connections. For remote unlock, also set
+`ssh.remoteUnlock` and `ssh.sourceAddresses` as shown on `nixosbtw`.
+
+Add SSH destinations managed elsewhere, such as `pi` and `ovh-1`, to
+[nix/machines.nix](nix/machines.nix). They stay out of the system build list.
+
+## Configure piquel projects
+
+Define shared session templates at the top of [nix/projects.nix](nix/projects.nix)
+and add repositories to the `projects` list below. Set `default_session` to a
+template name or define windows inline for a single project. For example,
+`piqueld` and `origin` share the `just` template. After switching, run
+`piquel project list` or `piquel pick`.
 
 ## Set up NixOS
 

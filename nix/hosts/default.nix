@@ -10,6 +10,15 @@ let
       system = "x86_64-linux";
       username = "piquel";
       module = ./nixosbtw;
+      ssh = {
+        enable = true;
+        aliases = [ "nixobtw" ];
+        remoteUnlock = true;
+        sourceAddresses = [
+          "100.123.77.68"
+          "fd7a:115c:a1e0::c538:4d44"
+        ];
+      };
     };
     piquel-darwin = {
       system = "aarch64-darwin";
@@ -24,7 +33,7 @@ let
       name: host:
       constructor {
         specialArgs = {
-          inherit inputs self;
+          inherit inputs self hosts;
           inherit (host) username;
         };
         modules =
