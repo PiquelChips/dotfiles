@@ -1,12 +1,26 @@
 { inputs, ... }:
 let
+  builderAddresses = [
+    "100.123.77.68"
+    "fd7a:115c:a1e0::c538:4d44"
+  ];
   settings = {
+    ssh = {
+      principal = "piquel";
+      authority = builtins.readFile ../yubikey.pub;
+      lifetime = "8h";
+    };
+
     projects_dir = "~/Projects";
     default_session = "default";
 
     machines = [
       {
         name = "nixosbtw";
+        ssh = {
+          remoteUnlock = true;
+          sourceAddresses = builderAddresses;
+        };
         address = "nixosbtw";
         username = "piquel";
       }
@@ -218,31 +232,30 @@ let
       }
     ];
   };
+  module =
+    { pkgs, lib, ... }:
+    {
+      imports = [ inputs.piquel-cli.nixosModules.default ];
+      programs.piquelcli = {
+        enable = true;
+        inherit settings;
+      };
+
+      programs.ssh.extraConfig = ''
+        Host ovh-1 nixosbtw nixobtw piquel-pi pi 100.88.40.104 100.96.91.58 ${lib.concatStringsSep " " builderAddresses}
+          User piquel
+          IdentityAgent ~/.ssh/piquel/agent
+          CertificateFile ~/.ssh/piquel/session-cert.pub
+          ${lib.optionalString pkgs.stdenv.hostPlatform.isDarwin "IdentityFile ~/.ssh/id_ed25519_sk"}
+        Host nixobtw
+          HostName nixosbtw
+        Host pi
+          HostName piquel-pi
+        Host *
+      '';
+    };
 in
 {
-  flake.nixosModules.piquel-cli =
-    { ... }:
-    {
-      imports = [
-        inputs.piquel-cli.nixosModules.default
-      ];
-
-      programs.piquelcli = {
-        enable = true;
-        inherit settings;
-      };
-    };
-
-  flake.darwinModules.piquel-cli =
-    { ... }:
-    {
-      imports = [
-        inputs.piquel-cli.nixosModules.default
-      ];
-
-      programs.piquelcli = {
-        enable = true;
-        inherit settings;
-      };
-    };
+  flake.darwinModules.piquel-cli = module;
+  flake.nixosModules.piquel-cli = module;
 }
