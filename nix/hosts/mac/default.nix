@@ -97,6 +97,9 @@ let
 
       system = {
         activationScripts.postActivation.text = ''
+          # SystemUIServer can keep showing Siri after StatusMenuVisible changes.
+          /usr/bin/killall -qu ${lib.escapeShellArg config.system.primaryUser} SystemUIServer || true
+
           # Restore Command-Space for Spotlight and reserve Shift-Command-3 through 6 for AeroSpace.
           spotlight='<dict><key>enabled</key><true/><key>value</key><dict>
             <key>type</key><string>standard</string><key>parameters</key>
@@ -144,11 +147,10 @@ let
           controlcenter = {
             AirDrop = false;
             BatteryShowPercentage = true;
-            Bluetooth = true;
+            Bluetooth = false;
             Display = false;
             FocusModes = false;
-            NowPlaying = true;
-            Sound = true;
+            Sound = false;
           };
           CustomUserPreferences =
             let
@@ -164,6 +166,8 @@ let
                 # Hide the menu bar icons without disabling the controls.
                 KeyboardBrightness = 8;
                 Spotlight = 8;
+                # Show When Active. The nix-darwin boolean only offers Always Show or hidden.
+                NowPlaying = 2;
               };
             };
           desktopservices = {
@@ -172,7 +176,7 @@ let
           };
           dock = {
             autohide = true;
-            autohide-delay = 0.0;
+            autohide-delay = 2.0;
             expose-animation-duration = 0.1;
             mru-spaces = false;
             persistent-apps = [ ];
