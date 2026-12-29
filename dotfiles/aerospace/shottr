@@ -10,4 +10,4 @@ if [[ -z $capture ]]; then
     sleep 0.2
 fi
 
-open "shottr://grab/${capture:l}?then=edit"
+open "shottr://grab/${capture:l}?then=thumbnail"
