@@ -9,7 +9,9 @@ use crate::{Config, command, config, tmux};
 mod projects;
 mod sessions;
 mod ssh;
+mod system;
 pub use ssh::SshCommand;
+pub use system::System;
 
 const CONFIG_ENV_VAR: &str = "PIQUEL_CONFIG";
 
@@ -34,6 +36,8 @@ pub enum Commands {
         /// Shell to generate completions for.
         shell: Shell,
     },
+    /// Manage the dotfiles checkout and named Nix systems.
+    System(System),
     /// Manage SSH certificates or connect to a configured machine.
     #[command(subcommand)]
     Ssh(SshCommand),
@@ -130,6 +134,10 @@ pub fn run() -> Result<()> {
         return Ok(());
     }
 
+    if let Commands::System(system) = cli.command {
+        return system.run();
+    }
+
     let config_path = cli
         .config_path
         .or_else(|| std::env::var_os(CONFIG_ENV_VAR).map(PathBuf::from))
@@ -171,7 +179,7 @@ pub fn run() -> Result<()> {
     let state = State::new(config);
 
     match &cli.command {
-        Commands::Completions { .. } | Commands::Ssh(_) => Ok(()),
+        Commands::Completions { .. } | Commands::Ssh(_) | Commands::System(_) => Ok(()),
         Commands::List => state.list(),
         Commands::Pick { project, session } => state.pick(project.as_deref(), session.as_deref()),
         Commands::Project { command } => match command {

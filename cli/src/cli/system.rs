@@ -1,0 +1,319 @@
+use std::{
+    collections::BTreeMap,
+    env, fs,
+    path::PathBuf,
+    process::{Command, Stdio},
+};
+
+use anyhow::{Context, Result, ensure};
+use clap::{Args, Subcommand};
+use serde::Deserialize;
+
+use crate::command;
+
+/// Manage the machines declared by a dotfiles flake.
+#[derive(Debug, Args)]
+pub struct System {
+    /// Dotfiles checkout (defaults to ~/dotfiles).
+    #[arg(long, global = true)]
+    repo: Option<PathBuf>,
+    #[command(subcommand)]
+    action: Action,
+}
+
+#[derive(Debug, Subcommand)]
+enum Action {
+    /// List registered hosts and their platforms.
+    List,
+    /// Show the system generation and checkout state.
+    Status(Target),
+    /// Assign a host configuration on first install.
+    Setup { host: String },
+    /// Evaluate a system without building it.
+    Check(Target),
+    /// Build a system without activating it.
+    Build(Target),
+    /// Activate the current checkout on the named machine.
+    Switch(Target),
+    /// Restore the previous system generation.
+    Rollback(Target),
+    /// Fast-forward main, refresh all inputs, check every host and push flake.lock.
+    Update,
+}
+
+#[derive(Debug, Args)]
+struct Target {
+    /// Registered hostname (defaults to this computer).
+    host: Option<String>,
+    /// Run on the named machine over SSH using its own ~/dotfiles.
+    #[arg(long, requires = "host")]
+    remote: bool,
+}
+
+#[derive(Deserialize)]
+struct Host {
+    system: String,
+    username: String,
+}
+
+type Hosts = BTreeMap<String, Host>;
+
+impl Host {
+    fn output(&self, name: &str) -> Result<String> {
+        if self.system.ends_with("-darwin") {
+            Ok(format!(".#darwinConfigurations.{name}.system"))
+        } else {
+            ensure!(
+                self.system.ends_with("-linux"),
+                "Unsupported platform {}",
+                self.system
+            );
+            Ok(format!(
+                ".#nixosConfigurations.{name}.config.system.build.toplevel"
+            ))
+        }
+    }
+
+    fn check(&self, name: &str) -> Result<()> {
+        eprintln!("Checking {name} ({})", self.system);
+        System::read(
+            "nix",
+            &[
+                "eval",
+                "--raw",
+                "--no-update-lock-file",
+                &format!("{}.drvPath", self.output(name)?),
+            ],
+        )?;
+        Ok(())
+    }
+
+    fn activate(&self, name: &str, setup: bool) -> Result<()> {
+        let os = if cfg!(target_os = "macos") {
+            "darwin"
+        } else {
+            env::consts::OS
+        };
+        ensure!(
+            self.system == format!("{}-{os}", env::consts::ARCH),
+            "{name} requires {}",
+            self.system
+        );
+        ensure!(
+            System::read("id", &["-un"])? == self.username,
+            "Run as {} on {name}",
+            self.username
+        );
+        if setup && cfg!(target_os = "linux") {
+            ensure!(
+                std::path::Path::new("/sys/firmware/efi").is_dir(),
+                "Setup requires UEFI"
+            );
+            System::read("findmnt", &["-rn", "-M", "/boot", "-t", "vfat"])
+                .context("Mount the EFI partition at /boot before setup")?;
+        }
+        let tool = if setup && cfg!(target_os = "macos") {
+            let path = System::read(
+                "nix",
+                &[
+                    "build",
+                    "--no-link",
+                    "--print-out-paths",
+                    ".#darwin-rebuild",
+                ],
+            )?;
+            format!("{path}/bin/darwin-rebuild")
+        } else {
+            System::REBUILD.to_owned()
+        };
+        System::run_cmd("sudo", &[&tool, "switch", "--flake", &format!(".#{name}")])
+    }
+}
+
+impl System {
+    const REBUILD: &'static str = if cfg!(target_os = "macos") {
+        "darwin-rebuild"
+    } else {
+        "nixos-rebuild"
+    };
+
+    pub(super) fn run(self) -> Result<()> {
+        let repo = match self.repo {
+            Some(path) => path,
+            None => command::home_dir()?.join("dotfiles"),
+        };
+        env::set_current_dir(&repo).with_context(|| format!("Opening {}", repo.display()))?;
+        match self.action {
+            Action::List => {
+                for (name, host) in Self::hosts()? {
+                    println!("{name}\t{}\t{}", host.system, host.username);
+                }
+                Ok(())
+            }
+            Action::Update => Self::update(),
+            Action::Setup { host } => {
+                let hosts = Self::hosts()?;
+                let local = Self::read("hostname", &["-s"])?;
+                ensure!(
+                    local == host || !hosts.contains_key(&local),
+                    "This machine is registered as {local}"
+                );
+                Self::host(&hosts, &host)?.activate(&host, true)
+            }
+            Action::Status(target) => target.run("status", |name| {
+                let generation = fs::read_link("/nix/var/nix/profiles/system")
+                    .context("Reading system generation")?;
+                println!(
+                    "{name}  {}  {}",
+                    generation.display(),
+                    env::current_dir()?.display()
+                );
+                Self::run_cmd("git", &["status", "--short", "--branch"])
+            }),
+            Action::Rollback(target) => target.run("rollback", |_| {
+                Self::run_cmd("sudo", &[Self::REBUILD, "switch", "--rollback"])
+            }),
+            Action::Switch(target) => target.run("switch", |name| {
+                Self::host(&Self::hosts()?, name)?.activate(name, false)
+            }),
+            Action::Check(target) => target.run("check", |name| {
+                Self::host(&Self::hosts()?, name)?.check(name)
+            }),
+            Action::Build(target) => target.run("build", |name| {
+                let output = Self::host(&Self::hosts()?, name)?.output(name)?;
+                Self::run_cmd("nix", &["build", "--no-link", "--print-out-paths", &output])
+            }),
+        }
+    }
+
+    fn hosts() -> Result<Hosts> {
+        let json = Self::read(
+            "nix",
+            &["eval", "--json", "--no-update-lock-file", ".#hosts"],
+        )?;
+        let hosts: Hosts = serde_json::from_str(&json).context("Reading .#hosts")?;
+        ensure!(!hosts.is_empty(), "No hosts configured");
+        Ok(hosts)
+    }
+
+    fn host<'a>(hosts: &'a Hosts, name: &str) -> Result<&'a Host> {
+        ensure!(
+            name.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'-') && !name.starts_with('-'),
+            "Invalid hostname {name}"
+        );
+        hosts
+            .get(name)
+            .with_context(|| format!("Unknown host {name}. Run piquel system list."))
+    }
+
+    fn update() -> Result<()> {
+        ensure!(
+            Self::read("git", &["branch", "--show-current"])? == "main",
+            "Update requires the main branch"
+        );
+        ensure!(
+            Self::read("git", &["status", "--porcelain"])?.is_empty(),
+            "Update requires a clean checkout"
+        );
+        Self::read(
+            "git",
+            &["ls-files", "--error-unmatch", "flake.nix", "flake.lock"],
+        )?;
+        Self::run_cmd("git", &["fetch", "origin", "main"])?;
+        ensure!(
+            Self::read("git", &["rev-list", "--count", "FETCH_HEAD..HEAD"])? == "0",
+            "Local commits on main. Push or move them before updating."
+        );
+        Self::run_cmd("git", &["merge", "--ff-only", "FETCH_HEAD"])?;
+        let base = Self::read("git", &["rev-parse", "HEAD"])?;
+        Self::run_cmd("nix", &["flake", "update"])?;
+        for (name, host) in Self::hosts()? {
+            host.check(&name)?;
+        }
+        ensure!(
+            Self::read("git", &["branch", "--show-current"])? == "main"
+                && Self::read("git", &["rev-parse", "HEAD"])? == base,
+            "Checkout changed during update. Review flake.lock before continuing."
+        );
+        if Self::read("git", &["diff", "--name-only", "HEAD", "--", "flake.lock"])?.is_empty() {
+            println!("Flake inputs are up to date.");
+            return Ok(());
+        }
+        Self::run_cmd(
+            "git",
+            &[
+                "commit",
+                "--only",
+                "-m",
+                "chore(nix): update flake inputs",
+                "--",
+                "flake.lock",
+            ],
+        )?;
+        Self::run_cmd(
+            "git",
+            &["push", "origin", "refs/heads/main:refs/heads/main"],
+        )
+        .context("Update committed locally. Resolve the push failure before retrying.")
+    }
+
+    fn read(program: &str, args: &[&str]) -> Result<String> {
+        Self::execute(program, args, Stdio::piped())
+    }
+
+    fn run_cmd(program: &str, args: &[&str]) -> Result<()> {
+        Self::execute(program, args, Stdio::inherit()).map(drop)
+    }
+
+    fn execute(program: &str, args: &[&str], stdout: Stdio) -> Result<String> {
+        let mut cmd = Command::new(program);
+        if program == "nix" {
+            cmd.args(["--extra-experimental-features", "nix-command flakes"]);
+        }
+        let output = cmd
+            .args(args)
+            .stdin(Stdio::inherit())
+            .stdout(stdout)
+            .stderr(Stdio::inherit())
+            .output()
+            .with_context(|| format!("Running {program}"))?;
+        ensure!(
+            output.status.success(),
+            "{program} {} failed with {}",
+            args.join(" "),
+            output.status
+        );
+        Ok(String::from_utf8(output.stdout)?.trim().to_owned())
+    }
+}
+
+impl Target {
+    fn run(&self, verb: &str, local_action: impl FnOnce(&str) -> Result<()>) -> Result<()> {
+        let local = System::read("hostname", &["-s"])?;
+        let name = self.host.as_deref().unwrap_or(&local);
+        if self.remote {
+            let hosts = System::hosts()?;
+            let host = System::host(&hosts, name)?;
+            ensure!(name != local, "{name} is this computer");
+            return System::run_cmd(
+                "ssh",
+                &[
+                    "-t",
+                    "-l",
+                    &host.username,
+                    "--",
+                    name,
+                    "piquel",
+                    "system",
+                    verb,
+                    name,
+                ],
+            );
+        }
+        ensure!(
+            name == local || matches!(verb, "check" | "build"),
+            "This computer is {local}. Use --remote to run on {name}."
+        );
+        local_action(name)
+    }
+}

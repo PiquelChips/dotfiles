@@ -395,6 +395,42 @@ fn config_for_session_commands(temp: &TestDir, commands: &[&str]) -> PathBuf {
 }
 
 #[test]
+fn switching_another_host_requires_explicit_remote_execution() {
+    let temp = TestDir::new();
+    let shell = shell_path();
+    let shell = shell.display();
+    let bin = bin_dir_with(
+        &temp,
+        &[
+            ("hostname", format!("#!{shell}\necho laptop\n")),
+            (
+                "nix",
+                format!(
+                    r#"#!{shell}
+echo '{{"desktop":{{"system":"x86_64-linux","username":"user"}}}}'
+"#
+                ),
+            ),
+            ("ssh", format!("#!{shell}\necho \"$*\"\n")),
+        ],
+    );
+    let mut switch = piquel();
+    switch.env("PATH", &bin).args([
+        "system",
+        "--repo",
+        path_str(temp.path()),
+        "switch",
+        "desktop",
+    ]);
+    assert_failure(&switch.output().expect("local switch"), &["--remote"]);
+    assert_success(
+        &switch.arg("--remote").output().expect("remote switch"),
+        "-t -l user -- desktop piquel system switch desktop\n",
+        "",
+    );
+}
+
+#[test]
 fn completions_print_without_config() {
     let output = run(["completions", "bash"]);
 
