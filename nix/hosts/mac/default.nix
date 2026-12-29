@@ -87,6 +87,9 @@ let
 
       system = {
         activationScripts.postActivation.text = ''
+          # SystemUIServer can keep showing Siri after StatusMenuVisible changes.
+          /usr/bin/killall -qu ${lib.escapeShellArg config.system.primaryUser} SystemUIServer || true
+
           # Restore Command-Space for Spotlight and reserve Shift-Command-3 through 6 for AeroSpace.
           spotlight='<dict><key>enabled</key><true/><key>value</key><dict>
             <key>type</key><string>standard</string><key>parameters</key>
@@ -134,19 +137,36 @@ let
           controlcenter = {
             AirDrop = false;
             BatteryShowPercentage = true;
-            Bluetooth = true;
+            Bluetooth = false;
             Display = false;
             FocusModes = false;
-            NowPlaying = true;
-            Sound = true;
+            Sound = false;
           };
+          CustomUserPreferences =
+            let
+              byHost = "${config.users.users.ronan.home}/Library/Preferences/ByHost";
+            in
+            {
+              "com.apple.Passwords".EnableMenuBarExtra = true;
+              "com.apple.Siri".StatusMenuVisible = false;
+              "com.apple.TextInputMenu".visible = false;
+              "com.apple.TextInputMenuAgent"."NSStatusItem VisibleCC Item-0" = false;
+              "${byHost}/com.apple.Spotlight".MenuItemHidden = true;
+              "${byHost}/com.apple.controlcenter" = {
+                # Hide the menu bar icons without disabling the controls.
+                KeyboardBrightness = 8;
+                Spotlight = 8;
+                # Show When Active. The nix-darwin boolean only offers Always Show or hidden.
+                NowPlaying = 2;
+              };
+            };
           desktopservices = {
             DSDontWriteNetworkStores = true;
             DSDontWriteUSBStores = true;
           };
           dock = {
             autohide = true;
-            autohide-delay = 0.0;
+            autohide-delay = 2.0;
             expose-animation-duration = 0.1;
             mru-spaces = false;
             persistent-apps = [ ];
@@ -212,15 +232,16 @@ let
           # Env
           "ardia"
           "zen"
-          "tailscale-app"
           "nikitabobko/tap/aerospace"
           "ladybird"
+          "shottr"
+          "yubico-authenticator"
 
           # Dev
           "blender"
           "ghostty"
           "t3-code@nightly"
-          "shottr"
+          "tailscale-app"
 
           # Games
           "steam"

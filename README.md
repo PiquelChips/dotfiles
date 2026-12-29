@@ -61,6 +61,9 @@ piquelctl --profile prod login
   Allow deep links on first capture. Use ⇧⌘S for an area, ⌃⇧S for other
   captures and ⇧⌘O for text. Use the floating thumbnail to copy or save,
   or click the pencil to edit.
+- Open Passwords once. If its icon is missing, enable **Show Passwords in
+  Menu Bar** in Passwords settings. In **System Settings → Menu Bar → Allow
+  in the Menu Bar**, turn off **Shottr**.
 
 ### SSH with the YubiKey
 
