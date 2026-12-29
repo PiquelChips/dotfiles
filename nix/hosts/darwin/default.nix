@@ -254,9 +254,4 @@
       "slack"
     ];
   };
-
-  # Temporary workaround for nix-darwin manual generation breakage with the
-  # currently pinned nixpkgs/nixos-render-docs combination.
-  documentation.enable = false;
-  system.tools.darwin-uninstaller.enable = false;
 }
