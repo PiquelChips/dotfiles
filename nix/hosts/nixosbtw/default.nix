@@ -15,6 +15,8 @@ in
     self.nixosModules.secrets
   ];
 
+  system.stateVersion = "25.11";
+
   users.users.${username} = {
     hashedPasswordFile = config.age.secrets.psswd.path;
     openssh.authorizedKeys.keys = [

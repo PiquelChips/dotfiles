@@ -122,10 +122,7 @@
     };
   };
 
-  system = {
-    stateVersion = "25.11";
-    userActivationScripts.zshrc = "touch .zshrc";
-  };
+  system.userActivationScripts.zshrc = "touch .zshrc";
 
   # LANGUAGE & i18n SETTINGS
 

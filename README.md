@@ -137,9 +137,9 @@ just setup nixosbtw
 ```
 
 Setup replaces the active system configuration, including the French keyboard
-layout. It does not erase `~/.config`. At login, the old Stow link from
-`~/.config/hypr` to `../dotfiles/dotfiles/hypr` is replaced by a directory
-of individual links. Files in the old checkout stay untouched.
+layout. It does not erase `~/.config`. On switch or login, the old Stow links
+from `~/.config/{hypr,ghostty}` into `~/dotfiles/dotfiles/` are replaced by
+directories of individual links. Files in the old checkout stay untouched.
 
 Log out, log back in and run `start-hyprland`. Finish setup in Ghostty.
 

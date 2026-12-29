@@ -6,8 +6,10 @@ if [[ -f "$hyprdir/hyprpaper.conf" ]]; then
     exec hyprpaper
 fi
 
-config="${XDG_RUNTIME_DIR:?}/hyprpaper.conf"
+shopt -s nullglob
 files=("$hyprdir"/wallpaper/*)
+(( ${#files[@]} )) || exit 0
+config="${XDG_RUNTIME_DIR:?}/hyprpaper.conf"
 for monitor in DP-3 HDMI-A-1 ""; do
     cat <<WALLPAPER
 wallpaper {

@@ -31,6 +31,18 @@ in
     {
       environment.etc = etcFiles;
 
+      systemd.user.services.nixos-activation.preStart = ''
+        if [[ "$USER" == "${username}" ]]; then
+          for dir in ${lib.concatStringsSep " " skillDirs}; do
+            for link in "$HOME/$dir/"*; do
+              if [[ -L "$link" && ! -e "$link" && "$(readlink "$link")" == "${etcRoot}/skills/''${link##*/}" ]]; then
+                unlink "$link"
+              fi
+            done
+          done
+        fi
+      '';
+
       systemd.user.tmpfiles.users.${username}.rules =
         map (dir: "d %h/${dir} :0700") (
           [
