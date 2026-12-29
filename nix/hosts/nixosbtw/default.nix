@@ -52,9 +52,4 @@ in
 
     interfaces."enp39s0".wakeOnLan.enable = true;
   };
-
-  system.autoUpgrade = {
-    enable = true;
-    dates = "daily";
-  };
 }

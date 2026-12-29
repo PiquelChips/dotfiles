@@ -8,7 +8,8 @@ setup host: (_system "setup" host)
 check host=local: (_system "check" host)
 build host=local: (_system "build" host)
 switch host=local: (_system "switch" host)
-rollback: (_system "rollback" local)
+rollback:
+    sudo {{if os() == "macos" { "darwin-rebuild" } else { "nixos-rebuild" }}} switch --rollback
 
 update:
     nix flake update
@@ -35,7 +36,6 @@ _system action host:
     fi
     [[ "$system" == "$(uname -m | sed s/arm64/aarch64/)-$(uname -s | tr A-Z a-z)" ]] || { echo "Wrong platform for $host" >&2; exit 1; }
     [[ "$(id -un)" == "$(nix eval --raw ".#hosts.$host.username")" ]] || { echo "Wrong account for $host" >&2; exit 1; }
-    if [[ "$action" == rollback ]]; then exec sudo "$tool" switch --rollback; fi
     if [[ "$tool" == darwin-rebuild ]]; then
       tool=$(nix build --no-link --print-out-paths .#darwin-rebuild)/bin/darwin-rebuild
     fi

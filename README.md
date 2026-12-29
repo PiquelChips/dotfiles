@@ -117,7 +117,9 @@ Locking the Mac's certificate only affects the Mac.
 Add its hostname, platform, account and module to [the host registry](nix/hosts/default.nix).
 The name selects the flake output and sets the hostname. Each machine inherits
 the [Linux](nix/hosts/linux) or [Mac](nix/hosts/darwin) defaults. Keep hardware,
-secrets and machine-specific services in the host module.
+secrets and machine-specific services in the host module. Stage new files
+with `git add nix/hosts` before running `just check <hostname>` so the flake
+can read them.
 
 ## Set up NixOS
 
