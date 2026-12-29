@@ -83,33 +83,12 @@
           vulkan-loader
           vulkan-validation-layers
 
-          feh
-          wl-clipboard
           air
           docker-buildx
           tailwindcss_4
-          grim
-          swappy
-          slurp
           wayland-scanner
           gdb
           atlas
-
-          blender
-          ghostty
-          firefox
-          hyprpaper
-          prismlauncher
-          discord
-          heroic
-          jetbrains-toolbox
-          hyprlauncher
-          hyprtoolkit
-          hyprpolkitagent
-          hyprpwcenter
-          pwvucontrol
-          spotify
-          obsidian
 
           gtk3
           elfutils
