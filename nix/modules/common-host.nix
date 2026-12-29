@@ -53,7 +53,6 @@
           marksman
           lombok
           gopls
-          glsl_analyzer
           jdt-language-server
           dockerfile-language-server
           bash-language-server
