@@ -150,6 +150,22 @@ let
             NowPlaying = true;
             Sound = true;
           };
+          CustomUserPreferences =
+            let
+              byHost = "${config.users.users.ronan.home}/Library/Preferences/ByHost";
+            in
+            {
+              "com.apple.Passwords".EnableMenuBarExtra = true;
+              "com.apple.Siri".StatusMenuVisible = false;
+              "com.apple.TextInputMenu".visible = false;
+              "com.apple.TextInputMenuAgent"."NSStatusItem VisibleCC Item-0" = false;
+              "${byHost}/com.apple.Spotlight".MenuItemHidden = true;
+              "${byHost}/com.apple.controlcenter" = {
+                # Hide the menu bar icons without disabling the controls.
+                KeyboardBrightness = 8;
+                Spotlight = 8;
+              };
+            };
           desktopservices = {
             DSDontWriteNetworkStores = true;
             DSDontWriteUSBStores = true;
