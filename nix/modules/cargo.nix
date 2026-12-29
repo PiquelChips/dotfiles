@@ -1,37 +1,23 @@
 { ... }:
 let
-  cargoConfig = ../../dotfiles/cargo/config.toml;
-
-  # Links the global Cargo config into a user's home. ~/.cargo itself stays
-  # writable, since Cargo keeps its registry, git checkouts & binaries there.
-  linkScript =
-    {
-      home,
-      user,
-      group,
-    }:
-    ''
-      install -d -o ${user} -g ${group} ${home}/.cargo
-      ln -sfn /etc/dotfiles-cargo/config.toml ${home}/.cargo/config.toml
-      chown -h ${user}:${group} ${home}/.cargo/config.toml
-    '';
+  cargoConfig = ../../config/cargo/config.toml;
 in
 {
   flake.nixosModules.cargo =
-    { lib, pkgs, ... }:
+    { pkgs, username, ... }:
     {
       environment.etc."dotfiles-cargo/config.toml".source = cargoConfig;
 
       systemd.user.services.worktree-builds = {
         description = "Remove idle Cargo output in temporary and settled worktrees";
         unitConfig = {
-          ConditionUser = "piquel";
+          ConditionUser = username;
           ConditionPathExists = "%h/.t3/userdata/statev2.sqlite";
         };
         path = [ pkgs.git ];
         serviceConfig = {
           Type = "oneshot";
-          ExecStart = "${pkgs.python3}/bin/python3 -I ${../../dotfiles/cargo/worktree-builds.py} --apply";
+          ExecStart = "${pkgs.python3}/bin/python3 -I ${../../config/cargo/worktree-builds.py} --apply";
           Nice = 15;
           IOSchedulingClass = "idle";
         };
@@ -39,7 +25,7 @@ in
 
       systemd.user.timers.worktree-builds = {
         description = "Check for abandoned worktree builds daily";
-        unitConfig.ConditionUser = "piquel";
+        unitConfig.ConditionUser = username;
         wantedBy = [ "timers.target" ];
         timerConfig = {
           OnCalendar = "daily";
@@ -48,28 +34,20 @@ in
         };
       };
 
-      system.activationScripts.cargo =
-        lib.stringAfter
-          [
-            "users"
-            "etc"
-          ]
-          (linkScript {
-            home = "/home/piquel";
-            user = "piquel";
-            group = "users";
-          });
+      systemd.user.tmpfiles.users.${username}.rules = [
+        "L %h/.cargo/config.toml - - - - /etc/dotfiles-cargo/config.toml"
+      ];
     };
 
   flake.darwinModules.cargo =
-    { ... }:
+    { username, ... }:
     {
       environment.etc."dotfiles-cargo/config.toml".source = cargoConfig;
 
-      system.activationScripts.postActivation.text = linkScript {
-        home = "/Users/ronan";
-        user = "ronan";
-        group = "staff";
-      };
+      system.activationScripts.postActivation.text = ''
+        install -d -o ${username} -g staff /Users/${username}/.cargo
+        ln -sfn /etc/dotfiles-cargo/config.toml /Users/${username}/.cargo/config.toml
+        chown -h ${username}:staff /Users/${username}/.cargo/config.toml
+      '';
     };
 }

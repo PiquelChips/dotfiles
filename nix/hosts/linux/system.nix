@@ -1,9 +1,5 @@
-{ pkgs, config, ... }:
+{ pkgs, username, ... }:
 {
-  imports = [
-    ./hardware-configuration.nix
-  ];
-
   boot = {
     binfmt.emulatedSystems = [ "aarch64-linux" ];
     loader = {
@@ -65,47 +61,16 @@
     ];
   };
 
-  networking = {
-    hostName = "nixosbtw";
+  networking.networkmanager = {
+    enable = true;
 
-    networkmanager = {
-      enable = true;
-
-      # After Tailscale's MagicDNS, which answers tailnet names: ahead of it,
-      # Cloudflare would answer that they don't exist, and the lookup would
-      # stop there.
-      appendNameservers = [
-        "1.1.1.1"
-        "1.0.0.1"
-      ];
-
-      ensureProfiles = {
-        environmentFiles = [ config.age.secrets.wifi-env.path ];
-
-        profiles."primary-wifi" = {
-          connection = {
-            id = "primary-wifi";
-            type = "wifi";
-            autoconnect = true;
-          };
-
-          wifi = {
-            mode = "infrastructure";
-            ssid = "$SSID";
-          };
-
-          wifi-security = {
-            key-mgmt = "wpa-psk";
-            psk = "$PSK";
-          };
-
-          ipv4.method = "auto";
-          ipv6.method = "auto";
-        };
-      };
-    };
-
-    interfaces."enp39s0".wakeOnLan.enable = true;
+    # After Tailscale's MagicDNS, which answers tailnet names: ahead of it,
+    # Cloudflare would answer that they don't exist, and the lookup would
+    # stop there.
+    appendNameservers = [
+      "1.1.1.1"
+      "1.0.0.1"
+    ];
   };
 
   environment = {
@@ -129,12 +94,9 @@
       fd
       fzf
       file
-      xdg-user-dirs
       mesa
       alsa-utils
-      alsa-scarlett-gui
       rocmPackages.rocm-smi
-      ghostty.terminfo
     ];
   };
 
@@ -155,17 +117,12 @@
       trusted-users = [
         "root"
         "@wheel"
-        "piquel"
+        username
       ];
     };
   };
 
-  system = {
-    stateVersion = "25.11";
-    userActivationScripts.zshrc = "touch .zshrc";
-    autoUpgrade.enable = true;
-    autoUpgrade.dates = "daily";
-  };
+  system.userActivationScripts.zshrc = "touch .zshrc";
 
   # LANGUAGE & i18n SETTINGS
 

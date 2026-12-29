@@ -56,12 +56,12 @@
                 enable = true;
                 config =
                 let
-                    flake = ''(builtins.getFlake "github:PiquelChips/dotfiles)""'';
+                    flake = ''(builtins.getFlake "github:PiquelChips/dotfiles")'';
                 in
                 {
                     nixpkgs.expr = "import ${flake}.inputs.nixpkgs { }";
                     formatting.command = [ "${lib.getExe pkgs.nixfmt}" "--indent=4" ];
-                    options.nixos.expr = ''${flake}.nixosConfigurations.piquel.options'';
+                    options.nixos.expr = ''${flake}.nixosConfigurations.nixosbtw.options'';
                 };
             };
         };
