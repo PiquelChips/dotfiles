@@ -72,10 +72,22 @@ cd ~/.ssh
 /run/current-system/sw/bin/ssh-keygen -K
 mv -n id_ed25519_sk_rk_piquel id_ed25519_sk
 mv -n id_ed25519_sk_rk_piquel.pub id_ed25519_sk.pub
-ssh ovh-1
 ```
 
-Touch the key when it flashes. Use `ssh nixosbtw` or `ssh pi` for the other hosts.
+With the server configuration deployed, touch the key once at `ssh-unlock`.
+Unplug it after signing. Tailscale must stay connected.
+
+```sh
+ssh-unlock         # sign a fresh eight-hour certificate
+ssh-status         # show time remaining
+ssh ovh-1          # also ssh nixosbtw or ssh pi
+ssh-lock           # discard temporary access early
+```
+
+The temporary private key lives in a separate SSH agent. Anyone with access
+to that agent and certificate can use them until lock or expiry. Existing
+connections stay open. For direct login, plug the YubiKey back in and touch
+it when SSH prompts.
 
 ### Update this Mac
 

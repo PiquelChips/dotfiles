@@ -56,8 +56,11 @@ let
       };
 
       programs.ssh.extraConfig = ''
-        Host ovh-1 nixosbtw nixobtw piquel-pi pi
+        Host ovh-1 nixosbtw nixobtw piquel-pi pi 100.88.40.104 100.96.91.58 100.123.77.68
           User piquel
+          IdentityAgent ~/.ssh/piquel/agent
+          CertificateFile ~/.ssh/piquel/session-cert.pub
+          IdentityFile ~/.ssh/id_ed25519_sk
         Host nixobtw
           HostName nixosbtw
         Host pi
@@ -85,10 +88,23 @@ let
 
           ANI_CLI_DOWNLOAD_DIR = "$HOME/Movies/Anime";
         };
-        systemPackages = self.lib.dotfiles.commonPackages { inherit pkgs; } ++ [
-          # Apple's OpenSSH can't use security keys such as the YubiKey.
-          pkgs.openssh
-        ];
+        systemPackages =
+          let
+            python = pkgs.python3.withPackages (ps: [ ps.cryptography ]);
+            sshCommand =
+              action:
+              pkgs.writeShellScriptBin "ssh-${action}" ''
+                export PATH=${lib.makeBinPath [ pkgs.openssh ]}:$PATH
+                exec ${python}/bin/python3 -I ${./ssh-session.py} ${action}
+              '';
+          in
+          self.lib.dotfiles.commonPackages { inherit pkgs; }
+          ++ [ pkgs.openssh ]
+          ++ map sshCommand [
+            "unlock"
+            "lock"
+            "status"
+          ];
       };
 
       environment.etc."gitconfig".text = lib.generators.toGitINI self.lib.dotfiles.gitConfig;
