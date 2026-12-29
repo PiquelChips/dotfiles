@@ -238,15 +238,16 @@ let
           # Env
           "ardia"
           "zen"
-          "tailscale-app"
           "nikitabobko/tap/aerospace"
           "ladybird"
+          "shottr"
+          "yubico-authenticator"
 
           # Dev
           "blender"
           "ghostty"
           "t3-code@nightly"
-          "shottr"
+          "tailscale-app"
 
           # Games
           "steam"
