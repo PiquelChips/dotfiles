@@ -109,11 +109,11 @@
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1798271609,
-        "narHash": "sha256-RyqXT19cGiIB62mtaHsO+FqelbvC+LbF0q211xQyCxY=",
+        "lastModified": 1798465808,
+        "narHash": "sha256-5MIUMnEVzI7fB5zVYtp7fVQCyDzDlwexov826oEZs/E=",
         "owner": "nixos",
         "repo": "nixpkgs",
-        "rev": "08188e72276848880a783b2a36619fe3766f3173",
+        "rev": "c4761e97a7a1219b83355ea42658cecc5f6d9b40",
         "type": "github"
       },
       "original": {
@@ -208,11 +208,11 @@
         "rust-overlay": "rust-overlay"
       },
       "locked": {
-        "lastModified": 1798512029,
-        "narHash": "sha256-dTXCP1TdXcDw08HC8OLbyRQUGk/R2ZWwX+S6nGSsTns=",
+        "lastModified": 1798534848,
+        "narHash": "sha256-pA7RA2020QsmSqLamwdw9UCSMGVWvcRq0L9FHnl9vRU=",
         "owner": "sourceorigin-dev",
         "repo": "piqueld",
-        "rev": "6c3829358e6d3c6832b54f17753a508e23756830",
+        "rev": "929f18cfbc11cf5a090c8a6fd570847fb2fe60e3",
         "type": "github"
       },
       "original": {

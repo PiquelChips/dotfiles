@@ -59,7 +59,8 @@ piquelctl --profile prod login
   and **⌥ Space** for Little Ardia search.
 - Give Shottr Screen Recording access and, for scrolling, Accessibility.
   Allow deep links on first capture. Use ⇧⌘S for an area, ⌃⇧S for other
-  captures and ⇧⌘O for text. In the editor, press ⌘C to copy or ⌘S to save.
+  captures and ⇧⌘O for text. Use the floating thumbnail to copy or save,
+  or click the pencil to edit.
 
 ### SSH with the YubiKey
 
