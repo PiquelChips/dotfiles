@@ -87,11 +87,15 @@ let
 
       system = {
         activationScripts.postActivation.text = ''
-          # Free Command-Space for Raycast and Shift-Command-3 through 6 for AeroSpace.
+          # Restore Command-Space for Spotlight and reserve Shift-Command-3 through 6 for AeroSpace.
+          spotlight='<dict><key>enabled</key><true/><key>value</key><dict>
+            <key>type</key><string>standard</string><key>parameters</key>
+            <array><integer>32</integer><integer>49</integer><integer>1048576</integer></array>
+          </dict></dict>'
           disabled='<dict><key>enabled</key><false/></dict>'
           launchctl asuser "$(id -u ronan)" sudo -H -u ronan /usr/bin/defaults write \
             com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add \
-            64 "$disabled" 28 "$disabled" 30 "$disabled" 184 "$disabled" 181 "$disabled"
+            64 "$spotlight" 28 "$disabled" 30 "$disabled" 184 "$disabled" 181 "$disabled"
 
           sudo -u ronan mkdir -p \
             "/Users/ronan/Pictures/Screenshots" \
@@ -208,7 +212,6 @@ let
           # Env
           "ardia"
           "zen"
-          "raycast"
           "tailscale-app"
           "nikitabobko/tap/aerospace"
           "ladybird"

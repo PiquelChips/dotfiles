@@ -3,7 +3,6 @@ config-version = 2
 start-at-login = true
 auto-reload-config = true
 after-startup-command = [
-    'exec-and-forget open -gj -a Raycast',
     'exec-and-forget open -gj -a Ardia',
     'exec-and-forget open -gj -a Shottr',
 ]

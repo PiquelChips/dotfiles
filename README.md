@@ -55,11 +55,11 @@ piquelctl --profile prod login
 ```
 
 - Grant AeroSpace Accessibility access and sign in to Tailscale.
-- In **Raycast → Settings → General**, set **Raycast Hotkey** to ⌘ Space.
-  Restart Ardia for ⌥ Space and set it as the default browser.
+- Open Ardia and set it as the default browser. Use **⌘ Space** for Spotlight
+  and **⌥ Space** for Little Ardia search.
 - Give Shottr Screen Recording access and, for scrolling, Accessibility.
-  Allow deep links on first capture and save to `~/Pictures/Screenshots`.
-  Use ⇧⌘S for an area, ⌃⇧S for other captures and ⇧⌘O for text.
+  Allow deep links on first capture. Use ⇧⌘S for an area, ⌃⇧S for other
+  captures and ⇧⌘O for text. In the editor, press ⌘C to copy or ⌘S to save.
 
 ### Update this Mac
 
