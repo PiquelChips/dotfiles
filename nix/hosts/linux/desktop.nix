@@ -69,6 +69,13 @@ in
     "dotfiles-hypr".source = hypr;
   };
 
+  systemd.user.services.systemd-tmpfiles-setup.preStart = ''
+    dir="$HOME/.config/hypr"
+    if [[ "$USER" == "${username}" && "$(readlink "$dir")" == ../dotfiles/dotfiles/hypr ]]; then
+      unlink "$dir"
+    fi
+  '';
+
   systemd.user.tmpfiles.users.${username}.rules = [
     "L %h/.config/ghostty/config.ghostty - - - - /etc/dotfiles-ghostty/config.ghostty"
   ]

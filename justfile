@@ -18,7 +18,7 @@ _system action host:
     #!/usr/bin/env bash
     set -eu
     action=$1 host=$2
-    [[ "$host" =~ ^[a-zA-Z0-9-]+$ ]] || exit 1
+    [[ "$host" =~ ^[a-zA-Z0-9-]+$ ]] || { echo "Invalid host name: $host" >&2; exit 1; }
     export NIX_CONFIG="extra-experimental-features = nix-command flakes"
     system=$(nix eval --raw ".#hosts.$host.system")
     case "$system" in
