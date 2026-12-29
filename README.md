@@ -75,14 +75,14 @@ mv -n id_ed25519_sk_rk_piquel id_ed25519_sk
 mv -n id_ed25519_sk_rk_piquel.pub id_ed25519_sk.pub
 ```
 
-With the server configuration deployed, touch the key once at `ssh-unlock`.
+With the server configuration deployed, touch the key once at `piquel ssh unlock`.
 Unplug it after signing. Tailscale must stay connected.
 
 ```sh
-ssh-unlock         # sign a fresh eight-hour certificate
-ssh-status         # show time remaining
-ssh ovh-1          # also ssh nixosbtw or ssh pi
-ssh-lock           # discard temporary access early
+piquel ssh unlock         # sign a fresh eight-hour certificate
+piquel ssh status         # show time remaining
+piquel ssh connect ovh-1  # or ssh ovh-1, ssh nixosbtw, ssh pi
+piquel ssh lock           # discard temporary access early
 ```
 
 The temporary private key lives in a separate SSH agent. Anyone with access
@@ -96,9 +96,9 @@ Rebuild the Mac and nixosbtw, then deploy the [infra SSH changes](https://github
 On the Mac, verify the host key on your first `ssh nixosbtw` login. Then run these commands.
 
 ```sh
-ssh-unlock                 # skip if the Mac is already unlocked
-ssh-unlock nixosbtw        # touch again to sign the builder's key
-ssh-status nixosbtw
+piquel ssh unlock           # skip if the Mac is already unlocked
+piquel ssh unlock nixosbtw  # touch again to sign the builder's key
+piquel ssh status nixosbtw
 ssh -t nixosbtw 'tmux new -As deploy'
 ```
 
@@ -106,7 +106,7 @@ In tmux on nixosbtw, run `cd ~/Projects/infra && deploy .#ovh-1` or `ssh ovh-1`.
 Detach with **Ctrl-S**, then **D**. You can now close the laptop.
 
 The builder holds its own eight-hour key, valid from its Tailscale addresses.
-Run `ssh-lock nixosbtw` from the Mac or `ssh-lock` on the builder to discard it.
+Run `piquel ssh lock nixosbtw` from the Mac or `piquel ssh lock` on the builder to discard it.
 Locking the Mac's certificate only affects the Mac.
 
 ### Update this Mac

@@ -251,7 +251,6 @@ in
         self.darwinModules.binary-caches
         self.darwinModules.nvim
         self.darwinModules.zsh
-        self.darwinModules.ssh-session
         self.darwinModules.tmux
         self.darwinModules.piquel-cli
         self.darwinModules.piqueld

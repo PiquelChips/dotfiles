@@ -1,6 +1,6 @@
 { inputs, self, ... }:
 let
-  yubikey = "sk-ssh-ed25519@openssh.com AAAAGnNrLXNzaC1lZDI1NTE5QG9wZW5zc2guY29tAAAAIP1SzBK0Kx5/htvjD0egGCCxSDZWzBLI8MKESHlxjuE+AAAACnNzaDpwaXF1ZWw= piquel yubikey 1";
+  yubikey = inputs.nixpkgs.lib.removeSuffix "\n" (builtins.readFile ../../yubikey.pub);
 in
 {
   flake = {
@@ -10,7 +10,6 @@ in
         self.nixosModules.binary-caches
         self.nixosModules.nvim
         self.nixosModules.zsh
-        self.nixosModules.ssh-session
         self.nixosModules.tmux
         self.nixosModules.piquel-cli
         self.nixosModules.piqueld

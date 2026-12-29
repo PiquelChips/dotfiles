@@ -188,11 +188,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1785690775,
-        "narHash": "sha256-AFbMUXIn39knPDfA/YNYGhnaE6r11mOIhMYSRVgj65c=",
+        "lastModified": 1798547066,
+        "narHash": "sha256-xo8rCitFbE6yo9fvtMw56aJAuJ8bqwPklu1r2AGxQIA=",
         "owner": "PiquelChips",
         "repo": "piquel-cli",
-        "rev": "a76092bc198ed7c4369c82e23d8105402033651e",
+        "rev": "c74c5b34f0c5a733e24e6fea96e87ec30394e5c7",
         "type": "github"
       },
       "original": {
