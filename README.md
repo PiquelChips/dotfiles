@@ -140,6 +140,9 @@ Setup replaces the active system configuration, including the French keyboard
 layout. It does not erase `~/.config`. On switch or login, the old Stow links
 from `~/.config/{hypr,ghostty}` into `~/dotfiles/dotfiles/` are replaced by
 directories of individual links. Files in the old checkout stay untouched.
+Wallpaper rotation continues to pick new images at startup. To keep the
+last selection instead, copy the old generated `~/dotfiles/dotfiles/hypr/hyprpaper.conf`
+to `~/.config/hypr/hyprpaper.conf` after migration.
 
 Log out, log back in and run `start-hyprland`. Finish setup in Ghostty.
 
