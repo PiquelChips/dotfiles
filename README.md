@@ -89,6 +89,25 @@ to that agent and certificate can use them until lock or expiry. Existing
 connections stay open. For direct login, plug the YubiKey back in and touch
 it when SSH prompts.
 
+### Deploy from nixosbtw with the laptop closed
+
+Rebuild the Mac and nixosbtw, then deploy the [infra SSH changes](https://github.com/sourceorigin-dev/infra/pull/23).
+On the Mac, verify the host key on your first `ssh nixosbtw` login. Then run these commands.
+
+```sh
+ssh-unlock                 # skip if the Mac is already unlocked
+ssh-unlock nixosbtw        # touch again to sign the builder's key
+ssh-status nixosbtw
+ssh -t nixosbtw 'tmux new -As deploy'
+```
+
+In tmux on nixosbtw, run `cd ~/Projects/infra && deploy .#ovh-1` or `ssh ovh-1`.
+Detach with **Ctrl-S**, then **D**. You can now close the laptop.
+
+The builder holds its own eight-hour key, valid from its Tailscale addresses.
+Run `ssh-lock nixosbtw` from the Mac or `ssh-lock` on the builder to discard it.
+Locking the Mac's certificate only affects the Mac.
+
 ### Update this Mac
 
 ```sh

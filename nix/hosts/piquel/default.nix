@@ -10,6 +10,7 @@ in
         self.nixosModules.binary-caches
         self.nixosModules.nvim
         self.nixosModules.zsh
+        self.nixosModules.ssh-session
         self.nixosModules.tmux
         self.nixosModules.piquel-cli
         self.nixosModules.piqueld
