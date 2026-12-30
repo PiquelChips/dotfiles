@@ -19,19 +19,19 @@ const CLOCK_SKEW: u64 = 60;
 /// SSH operations on this computer or a configured machine.
 #[derive(Debug, Subcommand)]
 pub enum SshCommand {
-    /// Sign a temporary key here or on an opted-in machine.
+    /// Unlock outgoing SSH from this computer or a named machine.
     Unlock {
-        /// Machine to unlock.
+        /// Start connections from this machine. Omit it to connect from here.
         machine: Option<String>,
     },
-    /// Discard the temporary credential.
+    /// Discard the certificate used for outgoing SSH.
     Lock {
-        /// Machine to lock.
+        /// Machine holding the certificate. Defaults to this computer.
         machine: Option<String>,
     },
-    /// Show the remaining certificate lifetime.
+    /// Show where SSH connections start, certificate lifetime and configured destinations.
     Status {
-        /// Machine to check.
+        /// Machine holding the certificate. Defaults to this computer.
         machine: Option<String>,
     },
     /// Open an interactive OpenSSH connection.
@@ -66,14 +66,24 @@ impl SshCommand {
             Self::Lock { machine: None } => {
                 let session = Session::open()?;
                 session.lock()?;
-                session.status()
+                session.status(None)
             }
-            Self::Status { machine: None } => Session::open()?.status(),
+            Self::Status { machine: None } => {
+                let config = match config::load_config(path) {
+                    Ok(config) => Some(config),
+                    Err(config::ConfigError::FileNotFound(_)) => None,
+                    Err(error) => {
+                        eprintln!("Cannot list SSH destinations: {error}");
+                        None
+                    }
+                };
+                Session::open()?.status(config.as_ref())
+            }
             Self::Unlock { machine: None } | Self::Receive => {
                 let config = config::load_config(path)?;
                 let mut session = Session::open()?;
                 session.unlock(config.ssh_settings()?, matches!(self, Self::Receive))?;
-                session.status()
+                session.status(Some(&config))
             }
         }
     }
@@ -210,7 +220,8 @@ impl SshConfig {
                 .join(",");
             signer.args(["-O", &format!("source-address={sources}")]);
         }
-        eprintln!("Touch the security key to unlock {name}.");
+        let origin = remote.map_or("this computer", MachineConfig::name);
+        eprintln!("Touch the security key to unlock SSH from {origin}.");
         checked(signer.arg(path))?;
         let certificate = fs::read_to_string(dir.path().join("key-cert.pub"))?;
         Ok(certificate.trim_end().to_owned())
@@ -289,22 +300,37 @@ impl Session {
         Ok(())
     }
 
-    fn status(&self) -> Result<()> {
+    fn status(&self, config: Option<&Config>) -> Result<()> {
+        let host = super::System::hostname().unwrap_or_else(|error| {
+            eprintln!("Cannot determine hostname: {error:#}");
+            "this computer".into()
+        });
         if self.certificate.try_exists()? && self.has_key()? {
             let cert = Certificate::read_file(&self.certificate)
                 .with_context(|| format!("Could not read {}", self.certificate.display()))?;
             let left = cert.valid_before().saturating_sub(now()?);
             if left > 0 {
                 println!(
-                    "SSH certificate active for {}h {}m {}s",
+                    "SSH from {host} — certificate active for {}h {}m {}s",
                     left / 3600,
                     left / 60 % 60,
                     left % 60
                 );
+                if let Some(config) = config {
+                    let destinations = config
+                        .machines
+                        .iter()
+                        .filter(|machine| machine.name() != host && machine.address() != host)
+                        .map(MachineConfig::name)
+                        .collect::<Vec<_>>();
+                    if !destinations.is_empty() {
+                        println!("Configured destinations: {}", destinations.join(", "));
+                    }
+                }
                 return Ok(());
             }
         }
-        println!("SSH certificate locked.");
+        println!("SSH from {host} — certificate locked");
         Ok(())
     }
 

@@ -155,7 +155,7 @@ impl System {
             Action::Update => Self::update(),
             Action::Setup { host } => {
                 let hosts = Self::hosts()?;
-                let local = Self::read("hostname", &["-s"])?;
+                let local = Self::hostname()?;
                 ensure!(
                     local == host || !hosts.contains_key(&local),
                     "This machine is registered as {local}"
@@ -186,6 +186,10 @@ impl System {
                 Self::run_cmd("nix", &["build", "--no-link", "--print-out-paths", &output])
             }),
         }
+    }
+
+    pub(super) fn hostname() -> Result<String> {
+        Self::read("hostname", &["-s"])
     }
 
     fn hosts() -> Result<Hosts> {
@@ -302,7 +306,7 @@ impl System {
 
 impl Target {
     fn run(&self, verb: &str, local_action: impl FnOnce(&str) -> Result<()>) -> Result<()> {
-        let local = System::read("hostname", &["-s"])?;
+        let local = System::hostname()?;
         let name = self.host.as_deref().unwrap_or(&local);
         if self.remote {
             let hosts = System::hosts()?;
