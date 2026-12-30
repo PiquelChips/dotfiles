@@ -139,9 +139,14 @@ host blocks on both computers. With `IdentitiesOnly yes`, also set
 `IdentityFile ~/.ssh/piquel/session.pub`. Verify the builder's host key on first login.
 The builder must have `piquel` on its SSH command path.
 
+For `unlock`, `status` and `lock`, the optional machine is where connections
+**start**. Omit it for this computer. Only `connect` takes a destination.
+Status lists configured destinations without testing whether they accept
+the certificate.
+
 ```sh
-piquel ssh unlock          # touch the key to sign locally
-piquel ssh unlock builder  # touch again for the builder
+piquel ssh unlock          # connect from this computer
+piquel ssh unlock builder  # connect from the builder
 piquel ssh status builder
 piquel ssh lock builder
 piquel ssh lock

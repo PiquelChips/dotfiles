@@ -101,12 +101,12 @@ mv -n id_ed25519_sk_rk_piquel id_ed25519_sk
 mv -n id_ed25519_sk_rk_piquel.pub id_ed25519_sk.pub
 ```
 
-With the server configuration deployed, touch the key once at `piquel ssh unlock`.
-Unplug it after signing. Tailscale must stay connected.
+To connect **from your Mac**, run `piquel ssh unlock` without a hostname.
+Touch the key once, then unplug it. Tailscale must stay connected.
 
 ```sh
 piquel ssh unlock         # sign a fresh eight-hour certificate
-piquel ssh status         # show time remaining
+piquel ssh status         # show the source machine, lifetime and configured destinations
 piquel ssh connect ovh-1  # or ssh ovh-1, ssh nixosbtw, ssh pi
 piquel ssh lock           # discard temporary access early
 ```
@@ -120,10 +120,11 @@ it when SSH prompts.
 
 Rebuild the Mac and nixosbtw, then deploy the [infra SSH changes](https://github.com/sourceorigin-dev/infra/pull/23).
 On the Mac, verify the host key on your first `ssh nixosbtw` login. Then run these commands.
+The second unlock lets you connect **from nixosbtw** to other servers.
 
 ```sh
 piquel ssh unlock           # skip if the Mac is already unlocked
-piquel ssh unlock nixosbtw  # touch again to sign the builder's key
+piquel ssh unlock nixosbtw  # sign the builder's key for outgoing SSH
 piquel ssh status nixosbtw
 ssh -t nixosbtw 'tmux new -As deploy'
 ```
