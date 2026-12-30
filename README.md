@@ -196,21 +196,55 @@ Existing Hyprland, Ghostty, Cargo and agent files take precedence. To use
 a repository version, move the conflicting file or old Stow link aside and
 log back in.
 
-## Rebuild or update
+## Manage a machine
 
-Run from `~/dotfiles`. Check and build accept a target name and default to
-the local hostname. Building requires a builder for the target platform.
-Only setup can assign a new hostname. Switch and rollback apply locally.
+After setup, `piquel system` works from any directory. It uses `~/dotfiles`
+and defaults to the current hostname. To try another checkout, pass
+`--repo /path/to/checkout` or run the corresponding `just` recipe there.
 
 ```sh
-just check piquel-darwin
-just build nixosbtw
-just switch
-just rollback
+piquel system list
+piquel system status
+piquel system check piquel-darwin
+piquel system build nixosbtw
+piquel system switch
+piquel system rollback
 ```
 
-Use `git pull --ff-only` for repository changes. Run `just update` to refresh
-all pinned inputs and review `git diff -- flake.lock` before switching.
+Check evaluates a system. Build prints the store path without activating it
+and needs a builder for the target platform. Switch applies the checkout,
+including local edits. Rollback restores the previous system generation and
+leaves Git alone. Local rollback uses the installed CLI and works even when
+the checkout is missing. If the flake breaks, you can also run `just rollback`.
+
+### Update all machines' shared inputs
+
+**`piquel system update` pushes directly to `origin/main`.** Start on a
+clean main branch with no unpublished commits. It fast-forwards the checkout,
+runs `nix flake update`, evaluates every registered system, then commits and
+pushes only `flake.lock` if it changed. Failed checks leave the lockfile
+for inspection. If a Git hook changes the verified commit or the push fails,
+the commit stays local for review.
+
+No machine switches automatically. On each other machine, pull with
+`git -C ~/dotfiles pull --ff-only` before running `piquel system switch`.
+For a manual update on a feature branch, use `nix flake update` directly.
+
+### Run on another machine
+
+A host argument selects a configuration. Only `--remote` runs the command
+over SSH. Both machines need the CLI installed. The remote uses its own
+`~/dotfiles`, including any local changes. No files are copied or pulled.
+
+```sh
+piquel ssh unlock
+piquel system status nixosbtw --remote
+piquel system switch nixosbtw --remote
+```
+
+Remote actions use the registry's username and hostname with OpenSSH.
+The target must be reachable and allow SSH login. Setup and update are local.
+SSH-only destinations such as `pi` and `ovh-1` stay outside this registry.
 
 ## piqueld
 

@@ -3,7 +3,8 @@
 `piquel` is a small Rust CLI for opening project and ad hoc workspaces in
 tmux. It reads a JSON config, lists configured projects, opens tmux sessions
 from reusable templates, and can route through `fzf` when picking a running
-session or project interactively. It can also manage temporary SSH certificates.
+session or project interactively. It also manages temporary SSH certificates
+and the [named Nix systems](../README.md#manage-a-machine).
 
 ## Requirements
 
@@ -43,6 +44,9 @@ piquel --config examples/test-config.json project list
 Commands:
 
 ```text
+piquel system [--repo <path>] list|update
+piquel system [--repo <path>] setup <host>
+piquel system [--repo <path>] status|check|build|switch|rollback [host] [--remote]
 piquel completions <shell>
 piquel ssh connect <machine>
 piquel ssh unlock|status|lock [machine]
@@ -92,6 +96,14 @@ opens the configured project path with tmux session name `project`.
 `piquel session` opens an arbitrary directory with a configured session
 template. If no path is given, it uses the current working directory. If no
 name is given, it derives the tmux session name from the directory name.
+
+## System management
+
+System commands read `nix eval --json .#hosts` in the dotfiles checkout
+(default `~/dotfiles`) independently of the project and SSH JSON config.
+Use `piquel system --help` for operations. Only `--remote` invokes SSH.
+Update fast-forwards main and pushes verified lockfile changes to origin.
+See [the workflow](../README.md#manage-a-machine) before updating.
 
 ## SSH
 
