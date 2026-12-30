@@ -44,6 +44,7 @@ piquel --config examples/test-config.json project list
 Commands:
 
 ```text
+piquel doctor [host] [--remote] [--repo <path>] [--deep]
 piquel system [--repo <path>] list|update
 piquel system [--repo <path>] setup <host>
 piquel system [--repo <path>] status|check|build|switch|sync|rollback [host] [--remote]
@@ -105,6 +106,20 @@ Use `piquel system --help` for operations. Only `--remote` invokes SSH.
 Update fast-forwards main and pushes verified lockfile changes to origin.
 Sync fast-forwards a clean main and activates the published configuration.
 See [the workflow](../README.md#manage-a-machine) before updating.
+
+## Diagnostics
+
+Run [`piquel doctor`](../README.md#diagnose-a-machine) for local checks.
+Add `--deep` to evaluate the checkout or `<host> --remote` to run on a
+registered machine.
+
+To add a diagnostic, implement a read-only check in
+[`doctor.rs`](src/cli/system/doctor.rs) returning `Result<Finding>`.
+Use `Pass` for a healthy result, `Warning` with a next step for actionable
+drift, and propagate errors with context when a check cannot run. Register
+it with `Report::check` alongside checks with the same prerequisites.
+The report handles presentation, totals and exit status. Keep expensive
+checks behind `--deep`.
 
 ## SSH
 

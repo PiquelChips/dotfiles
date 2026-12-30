@@ -228,7 +228,7 @@ impl SshConfig {
     }
 }
 
-struct Session {
+pub(super) struct Session {
     guard: File,
     dir: PathBuf,
     public: PathBuf,
@@ -237,8 +237,12 @@ struct Session {
 }
 
 impl Session {
+    fn directory() -> Result<PathBuf> {
+        Ok(command::home_dir()?.join(".ssh/piquel"))
+    }
+
     fn open() -> Result<Self> {
-        let dir = command::home_dir()?.join(".ssh/piquel");
+        let dir = Self::directory()?;
         fs::DirBuilder::new()
             .recursive(true)
             .mode(0o700)
@@ -250,13 +254,28 @@ impl Session {
             .write(true)
             .open(dir.join("lock"))?;
         guard.lock()?;
-        Ok(Self {
+        Ok(Self::with_guard(dir, guard))
+    }
+
+    fn with_guard(dir: PathBuf, guard: File) -> Self {
+        Self {
             guard,
             public: dir.join("session.pub"),
             certificate: dir.join("session-cert.pub"),
             socket: dir.join("agent"),
             dir,
-        })
+        }
+    }
+
+    pub(super) fn inspect() -> Result<Option<String>> {
+        let dir = Self::directory()?;
+        let guard = match File::open(dir.join("lock")) {
+            Ok(file) => file,
+            Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(None),
+            Err(error) => return Err(error).context("Opening SSH session"),
+        };
+        guard.try_lock_shared().context("Reading SSH session")?;
+        Self::with_guard(dir, guard).remaining()
     }
 
     fn add(&self) -> Command {
@@ -300,35 +319,35 @@ impl Session {
         Ok(())
     }
 
+    fn remaining(&self) -> Result<Option<String>> {
+        if !self.certificate.try_exists()? || !self.has_key()? {
+            return Ok(None);
+        }
+        let cert = Certificate::read_file(&self.certificate)
+            .with_context(|| format!("Reading {}", self.certificate.display()))?;
+        let left = cert.valid_before().saturating_sub(now()?);
+        Ok((left > 0).then(|| format!("{}h {}m {}s", left / 3600, left / 60 % 60, left % 60)))
+    }
+
     fn status(&self, config: Option<&Config>) -> Result<()> {
         let host = super::System::hostname().unwrap_or_else(|error| {
             eprintln!("Cannot determine hostname: {error:#}");
             "this computer".into()
         });
-        if self.certificate.try_exists()? && self.has_key()? {
-            let cert = Certificate::read_file(&self.certificate)
-                .with_context(|| format!("Could not read {}", self.certificate.display()))?;
-            let left = cert.valid_before().saturating_sub(now()?);
-            if left > 0 {
-                println!(
-                    "SSH from {host} — certificate active for {}h {}m {}s",
-                    left / 3600,
-                    left / 60 % 60,
-                    left % 60
-                );
-                if let Some(config) = config {
-                    let destinations = config
-                        .machines
-                        .iter()
-                        .filter(|machine| machine.name() != host && machine.address() != host)
-                        .map(MachineConfig::name)
-                        .collect::<Vec<_>>();
-                    if !destinations.is_empty() {
-                        println!("Configured destinations: {}", destinations.join(", "));
-                    }
+        if let Some(left) = self.remaining()? {
+            println!("SSH from {host} — certificate active for {left}");
+            if let Some(config) = config {
+                let destinations = config
+                    .machines
+                    .iter()
+                    .filter(|machine| machine.name() != host && machine.address() != host)
+                    .map(MachineConfig::name)
+                    .collect::<Vec<_>>();
+                if !destinations.is_empty() {
+                    println!("Configured destinations: {}", destinations.join(", "));
                 }
-                return Ok(());
             }
+            return Ok(());
         }
         println!("SSH from {host} — certificate locked");
         Ok(())

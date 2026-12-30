@@ -11,6 +11,8 @@ use serde::Deserialize;
 
 use crate::command;
 
+pub(super) mod doctor;
+
 /// Manage the machines declared by a dotfiles flake.
 #[derive(Debug, Args)]
 pub struct System {
@@ -85,27 +87,25 @@ impl Host {
 
     fn check(&self, name: &str) -> Result<()> {
         eprintln!("Checking {name} ({})", self.system);
+        self.evaluate(name, "drvPath").map(drop)
+    }
+
+    fn evaluate(&self, name: &str, attribute: &str) -> Result<String> {
         System::read(
             "nix",
             &[
                 "eval",
                 "--raw",
                 "--no-update-lock-file",
-                &format!("{}.drvPath", self.output(name)?),
+                &format!("{}.{attribute}", self.output(name)?),
             ],
-        )?;
-        Ok(())
+        )
     }
 
     fn activate(&self, name: &str, action: Activation<'_>) -> Result<()> {
         let setup = matches!(action, Activation::Setup);
-        let os = if cfg!(target_os = "macos") {
-            "darwin"
-        } else {
-            env::consts::OS
-        };
         ensure!(
-            self.system == format!("{}-{os}", env::consts::ARCH),
+            self.system == System::platform(),
             "{name} requires {}",
             self.system
         );
@@ -151,13 +151,28 @@ impl System {
         "nixos-rebuild"
     };
 
+    const PROFILE: &'static str = "/nix/var/nix/profiles/system";
+
+    fn platform() -> String {
+        let os = if cfg!(target_os = "macos") {
+            "darwin"
+        } else {
+            env::consts::OS
+        };
+        format!("{}-{os}", env::consts::ARCH)
+    }
+
+    fn open_checkout(repo: Option<PathBuf>) -> Result<()> {
+        let repo = match repo {
+            Some(path) => path,
+            None => command::home_dir()?.join("dotfiles"),
+        };
+        env::set_current_dir(&repo).with_context(|| format!("Opening {}", repo.display()))
+    }
+
     pub(super) fn run(self) -> Result<()> {
         if !matches!(self.action, Action::Rollback(Target { remote: false, .. })) {
-            let repo = match self.repo {
-                Some(path) => path,
-                None => command::home_dir()?.join("dotfiles"),
-            };
-            env::set_current_dir(&repo).with_context(|| format!("Opening {}", repo.display()))?;
+            Self::open_checkout(self.repo)?;
         }
         match self.action {
             Action::List => {
@@ -218,7 +233,7 @@ impl System {
     }
 
     fn generation() -> Result<PathBuf> {
-        fs::read_link("/nix/var/nix/profiles/system").context("Reading system generation")
+        fs::read_link(Self::PROFILE).context("Reading system generation")
     }
 
     fn hosts() -> Result<Hosts> {
@@ -241,17 +256,30 @@ impl System {
             .with_context(|| format!("Unknown host {name}. Run piquel system list."))
     }
 
+    fn branch() -> Result<String> {
+        Self::read("git", &["branch", "--show-current"])
+    }
+
+    fn clean() -> Result<bool> {
+        Ok(Self::read(
+            "git",
+            &[
+                "--no-optional-locks",
+                "status",
+                "--porcelain",
+                "--untracked-files=normal",
+            ],
+        )?
+        .is_empty())
+    }
+
     fn require_clean_main() -> Result<()> {
         ensure!(
-            Self::read("git", &["branch", "--show-current"])? == "main",
+            Self::branch()? == "main",
             "Switch to the main branch before syncing or updating"
         );
         ensure!(
-            Self::read(
-                "git",
-                &["status", "--porcelain", "--untracked-files=normal"]
-            )?
-            .is_empty(),
+            Self::clean()?,
             "Commit or stash local changes before syncing or updating"
         );
         Self::read(
@@ -295,7 +323,7 @@ impl System {
             host.check(&name)?;
         }
         ensure!(
-            Self::read("git", &["branch", "--show-current"])? == "main"
+            Self::branch()? == "main"
                 && Self::read("git", &["rev-parse", "HEAD"])? == base
                 && Self::read("git", &["hash-object", "flake.lock"])? == lock,
             "Checkout changed during update. Review flake.lock before continuing."
@@ -362,31 +390,24 @@ impl System {
 }
 
 impl Target {
+    fn run_remote(local: &str, name: &str, tty: &str, args: &[&str]) -> Result<()> {
+        let hosts = System::hosts()?;
+        let host = System::host(&hosts, name)?;
+        ensure!(name != local, "{name} is this computer");
+        let mut ssh = vec![tty, "-l", &host.username, "--", name, "piquel"];
+        ssh.extend_from_slice(args);
+        System::run_cmd("ssh", &ssh)
+    }
+
     fn run(&self, verb: &str, local_action: impl FnOnce(&str) -> Result<()>) -> Result<()> {
         let local = System::hostname()?;
         let name = self.host.as_deref().unwrap_or(&local);
         if self.remote {
-            let hosts = System::hosts()?;
-            let host = System::host(&hosts, name)?;
-            ensure!(name != local, "{name} is this computer");
             let tty = match verb {
                 "switch" | "sync" | "rollback" => "-t",
                 _ => "-T",
             };
-            return System::run_cmd(
-                "ssh",
-                &[
-                    tty,
-                    "-l",
-                    &host.username,
-                    "--",
-                    name,
-                    "piquel",
-                    "system",
-                    verb,
-                    name,
-                ],
-            );
+            return Self::run_remote(&local, name, tty, &["system", verb, name]);
         }
         ensure!(
             name == local || matches!(verb, "check" | "build"),
