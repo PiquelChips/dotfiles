@@ -308,10 +308,14 @@ impl Target {
             let hosts = System::hosts()?;
             let host = System::host(&hosts, name)?;
             ensure!(name != local, "{name} is this computer");
+            let tty = match verb {
+                "switch" | "rollback" => "-t",
+                _ => "-T",
+            };
             return System::run_cmd(
                 "ssh",
                 &[
-                    "-t",
+                    tty,
                     "-l",
                     &host.username,
                     "--",
