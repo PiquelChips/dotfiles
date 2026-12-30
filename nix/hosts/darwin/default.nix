@@ -7,6 +7,8 @@
   ...
 }:
 {
+  imports = [ ./xcode.nix ];
+
   nixpkgs = {
     config.allowUnfreePredicate =
       pkg:

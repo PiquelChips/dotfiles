@@ -46,6 +46,12 @@ nix --extra-experimental-features "nix-command flakes" shell nixpkgs#just -c jus
 
 If files in `/etc` conflict, follow the backup instructions and repeat step 4.
 
+On [piquel-darwin](nix/hosts/piquel-darwin/default.nix), setup and subsequent
+switches use [xcodes](https://github.com/XcodesOrg/xcodes) to install and
+select the latest stable Xcode. Run setup in Terminal as `ronan` and be ready
+for Apple Account, two-factor and administrator prompts. The first download
+includes the iOS and watchOS simulator runtimes and can take a while.
+
 ### 5. Restart the Mac and open Ghostty
 
 ```sh
@@ -67,11 +73,13 @@ piquelctl --profile prod login
 
 ### iOS development
 
-Install the full Xcode app, open it to finish setup and install an iOS
-Simulator runtime in Xcode settings. Select Xcode under **Settings →
-Locations → Command Line Tools**. The Mac configuration supplies CocoaPods,
-Watchman, Node.js, pnpm, just and the EAS CLI. Use the Expo CLI pinned by
-each project. The EAS CLI is also available on Linux for cloud builds.
+The [Xcode module](nix/hosts/darwin/xcode.nix) skips available runtimes that
+match the selected SDK's major and minor version. Set `programs.xcode.version`
+to a release number to pin Xcode. Older installations are left in place.
+
+The Mac configuration also supplies CocoaPods, Watchman, Node.js, pnpm,
+just and the EAS CLI. Use the Expo CLI pinned by each project. The EAS CLI
+is also available on Linux for cloud builds.
 
 ### SSH with the YubiKey
 
