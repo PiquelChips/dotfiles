@@ -263,8 +263,15 @@ impl System {
 
     fn fast_forward() -> Result<String> {
         Self::require_clean_main()?;
-        Self::run_cmd("git", &["fetch", "origin", "refs/heads/main"])?;
-        let revision = Self::read("git", &["rev-parse", "FETCH_HEAD"])?;
+        Self::run_cmd(
+            "git",
+            &[
+                "fetch",
+                "origin",
+                "+refs/heads/main:refs/remotes/origin/main",
+            ],
+        )?;
+        let revision = Self::read("git", &["rev-parse", "refs/remotes/origin/main"])?;
         ensure!(
             Self::read(
                 "git",
@@ -272,6 +279,7 @@ impl System {
             )? == "0",
             "Local commits on main. Push or move them before syncing or updating."
         );
+        Self::require_clean_main()?;
         Self::run_cmd(
             "git",
             &["merge", "--ff-only", "--no-overwrite-ignore", &revision],
