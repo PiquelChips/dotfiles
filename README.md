@@ -209,6 +209,7 @@ piquel system status
 piquel system check piquel-darwin
 piquel system build nixosbtw
 piquel system switch
+piquel system sync
 piquel system rollback
 ```
 
@@ -232,6 +233,10 @@ to apply the published change.
 For a manual update on a feature branch, use `nix flake update` directly.
 
 ### Sync a machine
+
+If the installed CLI doesn't recognize `sync`, run `git pull --ff-only`
+and then `just sync` from a clean `main` in `~/dotfiles` on that machine.
+Do this once on each machine before using remote sync.
 
 `piquel system sync` (or `just sync`) fast-forwards a clean `main` to
 `origin/main`, builds and activates that revision, then prints the system

@@ -277,7 +277,7 @@ impl System {
                 "git",
                 &["rev-list", "--count", &format!("{revision}..HEAD")]
             )? == "0",
-            "Local commits on main. Push or move them before syncing or updating."
+            "Some commits on main are missing from origin/main. Review `git log origin/main..HEAD` before syncing or updating."
         );
         Self::require_clean_main()?;
         Self::run_cmd(
