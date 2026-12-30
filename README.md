@@ -65,9 +65,10 @@ piquelctl --profile prod login
   and **⌥ Space** for Little Ardia search.
 - Give Shottr Screen Recording access and, for scrolling, Accessibility.
   Allow deep links on first capture. Use ⇧⌘S for an area, ⌃⇧S for other
-  captures and ⇧⌘O for text. AeroSpace reserves ⇧⌘1 and ⇧⌘2 for moving
-  windows. If Shottr still intercepts them after a switch, quit Shottr,
-  run `aerospace reload-config` and reopen Shottr.
+  captures and ⇧⌘O for text. Let AeroSpace start Shottr at login so
+  ⇧⌘1 and ⇧⌘2 stay free for moving windows. Leave Shottr’s own launch
+  at login off. If you opened Shottr directly, quit it and run
+  `~/dotfiles/config/aerospace/shottr start`.
   Use the floating thumbnail to copy or save,
   or click the pencil to edit.
 - Open Passwords once. If its icon is missing, enable **Show Passwords in

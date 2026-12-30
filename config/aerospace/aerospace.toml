@@ -4,7 +4,7 @@ start-at-login = true
 auto-reload-config = true
 after-startup-command = [
     'exec-and-forget open -gj -a Ardia',
-    'exec-and-forget open -gj -a Shottr',
+    'exec-and-forget ~/dotfiles/config/aerospace/shottr start',
 ]
 
 enable-normalization-flatten-containers = true
@@ -46,7 +46,7 @@ persistent-workspaces = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10']
 cmd-enter = 'exec-and-forget open -na Ghostty'
 cmd-shift-s = 'exec-and-forget ~/dotfiles/config/aerospace/shottr area'
 ctrl-shift-s = 'exec-and-forget ~/dotfiles/config/aerospace/shottr'
-cmd-shift-o = 'exec-and-forget open shottr://ocr'
+cmd-shift-o = 'exec-and-forget ~/dotfiles/config/aerospace/shottr ocr'
 
 ctrl-cmd-v = 'layout floating tiling'
 ctrl-cmd-f = 'fullscreen --no-outer-gaps'

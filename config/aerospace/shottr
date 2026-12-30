@@ -10,4 +10,10 @@ if [[ -z $capture ]]; then
     sleep 0.2
 fi
 
-open "shottr://grab/${capture:l}?then=thumbnail"
+case $capture in
+    start) set -- -gj ;;
+    ocr) set -- shottr://ocr ;;
+    *) set -- "shottr://grab/${capture:l}?then=thumbnail" ;;
+esac
+
+open -a Shottr "$@" --args -KeyboardShortcuts_fullscreen '<false/>' -KeyboardShortcuts_area '<false/>'

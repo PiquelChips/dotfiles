@@ -150,10 +150,6 @@
         in
         {
           "com.apple.Passwords".EnableMenuBarExtra = true;
-          "cc.ffitch.shottr" = {
-            KeyboardShortcuts_fullscreen = false;
-            KeyboardShortcuts_area = false;
-          };
           "com.apple.Siri".StatusMenuVisible = false;
           "com.apple.TextInputMenu".visible = false;
           "com.apple.TextInputMenuAgent"."NSStatusItem VisibleCC Item-0" = false;
