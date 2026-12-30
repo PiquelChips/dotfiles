@@ -138,11 +138,13 @@ impl System {
     };
 
     pub(super) fn run(self) -> Result<()> {
-        let repo = match self.repo {
-            Some(path) => path,
-            None => command::home_dir()?.join("dotfiles"),
-        };
-        env::set_current_dir(&repo).with_context(|| format!("Opening {}", repo.display()))?;
+        if !matches!(self.action, Action::Rollback(Target { remote: false, .. })) {
+            let repo = match self.repo {
+                Some(path) => path,
+                None => command::home_dir()?.join("dotfiles"),
+            };
+            env::set_current_dir(&repo).with_context(|| format!("Opening {}", repo.display()))?;
+        }
         match self.action {
             Action::List => {
                 for (name, host) in Self::hosts()? {
@@ -227,18 +229,22 @@ impl System {
         Self::run_cmd("git", &["merge", "--ff-only", "FETCH_HEAD"])?;
         let base = Self::read("git", &["rev-parse", "HEAD"])?;
         Self::run_cmd("nix", &["flake", "update"])?;
+        let lock = Self::read("git", &["hash-object", "flake.lock"])?;
         for (name, host) in Self::hosts()? {
             host.check(&name)?;
         }
         ensure!(
             Self::read("git", &["branch", "--show-current"])? == "main"
-                && Self::read("git", &["rev-parse", "HEAD"])? == base,
+                && Self::read("git", &["rev-parse", "HEAD"])? == base
+                && Self::read("git", &["hash-object", "flake.lock"])? == lock,
             "Checkout changed during update. Review flake.lock before continuing."
         );
-        if Self::read("git", &["diff", "--name-only", "HEAD", "--", "flake.lock"])?.is_empty() {
+        let changes = Self::read("git", &["diff", "--name-only", "HEAD"])?;
+        if changes.is_empty() {
             println!("Flake inputs are up to date.");
             return Ok(());
         }
+        ensure!(changes == "flake.lock", "Other files changed during update");
         Self::run_cmd(
             "git",
             &[
@@ -250,9 +256,16 @@ impl System {
                 "flake.lock",
             ],
         )?;
+        let commit = Self::read("git", &["rev-parse", "HEAD"])?;
+        ensure!(
+            Self::read("git", &["show", "-s", "--format=%P", &commit])? == base
+                && Self::read("git", &["diff", "--name-only", &base, &commit])? == "flake.lock"
+                && Self::read("git", &["rev-parse", &format!("{commit}:flake.lock")])? == lock,
+            "Commit differs from the verified update. Review {commit} locally before pushing."
+        );
         Self::run_cmd(
             "git",
-            &["push", "origin", "refs/heads/main:refs/heads/main"],
+            &["push", "origin", &format!("{commit}:refs/heads/main")],
         )
         .context("Update committed locally. Resolve the push failure before retrying.")
     }
@@ -312,7 +325,7 @@ impl Target {
         }
         ensure!(
             name == local || matches!(verb, "check" | "build"),
-            "This computer is {local}. Use --remote to run on {name}."
+            "This computer is {local}. To run on {name}, use `piquel system {verb} {name} --remote`."
         );
         local_action(name)
     }

@@ -214,7 +214,8 @@ piquel system rollback
 Check evaluates a system. Build prints the store path without activating it
 and needs a builder for the target platform. Switch applies the checkout,
 including local edits. Rollback restores the previous system generation and
-leaves Git alone. Use `just rollback` with the installed CLI if the flake breaks.
+leaves Git alone. Local rollback uses the installed CLI and works even when
+the checkout is missing. If the flake breaks, you can also run `just rollback`.
 
 ### Update all machines' shared inputs
 
@@ -222,7 +223,8 @@ leaves Git alone. Use `just rollback` with the installed CLI if the flake breaks
 clean main branch with no unpublished commits. It fast-forwards the checkout,
 runs `nix flake update`, evaluates every registered system, then commits and
 pushes only `flake.lock` if it changed. Failed checks leave the lockfile
-for inspection. If the push fails, the commit remains local.
+for inspection. If a Git hook changes the verified commit or the push fails,
+the commit stays local for review.
 
 No machine switches automatically. On each other machine, pull with
 `git -C ~/dotfiles pull --ff-only` before running `piquel system switch`.
