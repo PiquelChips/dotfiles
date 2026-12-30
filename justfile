@@ -1,4 +1,7 @@
 set positional-arguments
+
+mod cli
+
 local := `hostname -s`
 
 default:

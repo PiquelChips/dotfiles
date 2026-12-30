@@ -1,0 +1,45 @@
+# Run the CLI checks affected by changes since the branch point.
+[positional-arguments]
+check-changed base="origin/main":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    cd ..
+    base=$(git merge-base "$1" HEAD)
+    changed=$(git diff --no-renames --name-only "$base" --)
+    untracked=$(git ls-files --others --exclude-standard)
+    rust=false audit=false package=false
+    while IFS= read -r path; do
+        case "$path" in
+            cli/Cargo.*|cli/justfile|justfile) rust=true audit=true package=true ;;
+            cli/src/*|cli/tests/*|cli/build.rs|cli/rust-toolchain.toml|.github/workflows/ci.yml) rust=true ;;
+            cli/deny.toml|.github/workflows/deny.yml) audit=true ;;
+            nix/hosts/default.nix|nix/machines.nix|nix/projects.nix) package=true ;;
+            flake.nix|nix/modules/*piquel-cli*.nix|nix/pkgs/piquel.nix|nix/shells/piquel.nix|nix/yubikey.pub|.github/workflows/nix.yml) package=true ;;
+        esac
+    done <<< "$changed"$'\n'"$untracked"
+    if $rust; then just cli check; just cli docs; fi
+    if $audit; then just cli audit; fi
+    if $package; then just cli package; fi
+    if ! $rust && ! $audit && ! $package; then echo 'No CLI checks needed.'; fi
+
+check:
+    cargo fmt --all --check
+    cargo clippy --locked --all-targets -- -D warnings
+    cargo test --locked
+
+docs:
+    RUSTDOCFLAGS="-D warnings" cargo doc --locked --no-deps
+
+audit:
+    cargo deny check -D warnings
+
+package:
+    #!/usr/bin/env bash
+    set -eu
+    cd ..
+    nix build --no-link --no-update-lock-file .#piquel
+    nix eval --json --no-update-lock-file .#devShells --apply 'builtins.mapAttrs (_: shells: shells.piquel.drvPath)' >/dev/null
+    for hosts in nixosConfigurations darwinConfigurations; do
+        nix eval --json --no-update-lock-file ".#$hosts" --apply \
+            'builtins.mapAttrs (_: host: host.config.programs.piquelcli.package.drvPath)' >/dev/null
+    done
