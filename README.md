@@ -209,6 +209,7 @@ piquel system status
 piquel system check piquel-darwin
 piquel system build nixosbtw
 piquel system switch
+piquel system sync
 piquel system rollback
 ```
 
@@ -227,20 +228,35 @@ pushes only `flake.lock` if it changed. Failed checks leave the lockfile
 for inspection. If a Git hook changes the verified commit or the push fails,
 the commit stays local for review.
 
-No machine switches automatically. On each other machine, pull with
-`git -C ~/dotfiles pull --ff-only` before running `piquel system switch`.
+No machine switches automatically. Use `piquel system sync` on each machine
+to apply the published change.
 For a manual update on a feature branch, use `nix flake update` directly.
+
+### Sync a machine
+
+If the installed CLI doesn't recognize `sync`, run `git pull --ff-only`
+and then `just sync` from a clean `main` in `~/dotfiles` on that machine.
+Do this once on each machine before using remote sync.
+
+`piquel system sync` (or `just sync`) fast-forwards a clean `main` to
+`origin/main`, builds and activates that revision, then prints the system
+generation and commit. It never refreshes inputs or pushes. It stops on
+local changes or unpublished commits. If the rebuild fails, the checkout
+stays at the fetched revision. Running sync again retries activation even
+when Git is already up to date.
 
 ### Run on another machine
 
 A host argument selects a configuration. Only `--remote` runs the command
 over SSH. Both machines need the CLI installed. The remote uses its own
-`~/dotfiles`, including any local changes. No files are copied or pulled.
+`~/dotfiles`. Switch applies that checkout including local edits. Sync pulls
+from the remote machine's own Git origin before switching.
 
 ```sh
 piquel ssh unlock
 piquel system status nixosbtw --remote
 piquel system switch nixosbtw --remote
+piquel system sync nixosbtw --remote
 ```
 
 Remote actions use the registry's username and hostname with OpenSSH.

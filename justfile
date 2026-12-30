@@ -11,6 +11,7 @@ setup host: (_system "setup" host)
 check host="": (_system "check" host)
 build host="": (_system "build" host)
 switch host="": (_system "switch" host)
+sync host="": (_system "sync" host)
 rollback:
     @piquel system rollback
 update: (_system "update")

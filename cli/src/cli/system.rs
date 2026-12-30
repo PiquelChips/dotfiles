@@ -35,6 +35,8 @@ enum Action {
     Build(Target),
     /// Activate the current checkout on the named machine.
     Switch(Target),
+    /// Fast-forward clean main to origin/main and activate the published configuration.
+    Sync(Target),
     /// Restore the previous system generation.
     Rollback(Target),
     /// Fast-forward main, refresh all inputs, check every host and push flake.lock.
@@ -57,6 +59,13 @@ struct Host {
 }
 
 type Hosts = BTreeMap<String, Host>;
+
+#[derive(Clone, Copy)]
+enum Activation<'a> {
+    Setup,
+    Switch,
+    Sync(&'a str),
+}
 
 impl Host {
     fn output(&self, name: &str) -> Result<String> {
@@ -88,7 +97,8 @@ impl Host {
         Ok(())
     }
 
-    fn activate(&self, name: &str, setup: bool) -> Result<()> {
+    fn activate(&self, name: &str, action: Activation<'_>) -> Result<()> {
+        let setup = matches!(action, Activation::Setup);
         let os = if cfg!(target_os = "macos") {
             "darwin"
         } else {
@@ -126,7 +136,11 @@ impl Host {
         } else {
             System::REBUILD.to_owned()
         };
-        System::run_cmd("sudo", &[&tool, "switch", "--flake", &format!(".#{name}")])
+        let flake = match action {
+            Activation::Sync(revision) => format!("git+file:.?rev={revision}#{name}"),
+            Activation::Setup | Activation::Switch => format!(".#{name}"),
+        };
+        System::run_cmd("sudo", &[&tool, "switch", "--flake", &flake])
     }
 }
 
@@ -160,14 +174,12 @@ impl System {
                     local == host || !hosts.contains_key(&local),
                     "This machine is registered as {local}"
                 );
-                Self::host(&hosts, &host)?.activate(&host, true)
+                Self::host(&hosts, &host)?.activate(&host, Activation::Setup)
             }
             Action::Status(target) => target.run("status", |name| {
-                let generation = fs::read_link("/nix/var/nix/profiles/system")
-                    .context("Reading system generation")?;
                 println!(
                     "{name}  {}  {}",
-                    generation.display(),
+                    Self::generation()?.display(),
                     env::current_dir()?.display()
                 );
                 Self::run_cmd("git", &["status", "--short", "--branch"])
@@ -176,7 +188,20 @@ impl System {
                 Self::run_cmd("sudo", &[Self::REBUILD, "switch", "--rollback"])
             }),
             Action::Switch(target) => target.run("switch", |name| {
-                Self::host(&Self::hosts()?, name)?.activate(name, false)
+                Self::host(&Self::hosts()?, name)?.activate(name, Activation::Switch)
+            }),
+            Action::Sync(target) => target.run("sync", |name| {
+                let revision = Self::fast_forward()?;
+                let hosts = Self::hosts()?;
+                let host = Self::host(&hosts, name)?;
+                Self::require_clean_main()?;
+                ensure!(
+                    Self::read("git", &["rev-parse", "HEAD"])? == revision,
+                    "Checkout changed during sync"
+                );
+                host.activate(name, Activation::Sync(&revision))?;
+                println!("{name}  {}  {revision}", Self::generation()?.display());
+                Ok(())
             }),
             Action::Check(target) => target.run("check", |name| {
                 Self::host(&Self::hosts()?, name)?.check(name)
@@ -190,6 +215,10 @@ impl System {
 
     pub(super) fn hostname() -> Result<String> {
         Self::read("hostname", &["-s"])
+    }
+
+    fn generation() -> Result<PathBuf> {
+        fs::read_link("/nix/var/nix/profiles/system").context("Reading system generation")
     }
 
     fn hosts() -> Result<Hosts> {
@@ -212,26 +241,54 @@ impl System {
             .with_context(|| format!("Unknown host {name}. Run piquel system list."))
     }
 
-    fn update() -> Result<()> {
+    fn require_clean_main() -> Result<()> {
         ensure!(
             Self::read("git", &["branch", "--show-current"])? == "main",
-            "Update requires the main branch"
+            "Switch to the main branch before syncing or updating"
         );
         ensure!(
-            Self::read("git", &["status", "--porcelain"])?.is_empty(),
-            "Update requires a clean checkout"
+            Self::read(
+                "git",
+                &["status", "--porcelain", "--untracked-files=normal"]
+            )?
+            .is_empty(),
+            "Commit or stash local changes before syncing or updating"
         );
         Self::read(
             "git",
             &["ls-files", "--error-unmatch", "flake.nix", "flake.lock"],
         )?;
-        Self::run_cmd("git", &["fetch", "origin", "main"])?;
+        Ok(())
+    }
+
+    fn fast_forward() -> Result<String> {
+        Self::require_clean_main()?;
+        Self::run_cmd(
+            "git",
+            &[
+                "fetch",
+                "origin",
+                "+refs/heads/main:refs/remotes/origin/main",
+            ],
+        )?;
+        let revision = Self::read("git", &["rev-parse", "refs/remotes/origin/main"])?;
         ensure!(
-            Self::read("git", &["rev-list", "--count", "FETCH_HEAD..HEAD"])? == "0",
-            "Local commits on main. Push or move them before updating."
+            Self::read(
+                "git",
+                &["rev-list", "--count", &format!("{revision}..HEAD")]
+            )? == "0",
+            "Some commits on main are missing from origin/main. Review `git log origin/main..HEAD` before syncing or updating."
         );
-        Self::run_cmd("git", &["merge", "--ff-only", "FETCH_HEAD"])?;
-        let base = Self::read("git", &["rev-parse", "HEAD"])?;
+        Self::require_clean_main()?;
+        Self::run_cmd(
+            "git",
+            &["merge", "--ff-only", "--no-overwrite-ignore", &revision],
+        )?;
+        Ok(revision)
+    }
+
+    fn update() -> Result<()> {
+        let base = Self::fast_forward()?;
         Self::run_cmd("nix", &["flake", "update"])?;
         let lock = Self::read("git", &["hash-object", "flake.lock"])?;
         for (name, host) in Self::hosts()? {
@@ -313,7 +370,7 @@ impl Target {
             let host = System::host(&hosts, name)?;
             ensure!(name != local, "{name} is this computer");
             let tty = match verb {
-                "switch" | "rollback" => "-t",
+                "switch" | "sync" | "rollback" => "-t",
                 _ => "-T",
             };
             return System::run_cmd(
