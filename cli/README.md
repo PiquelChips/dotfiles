@@ -46,7 +46,7 @@ Commands:
 ```text
 piquel system [--repo <path>] list|update
 piquel system [--repo <path>] setup <host>
-piquel system [--repo <path>] status|check|build|switch|rollback [host] [--remote]
+piquel system [--repo <path>] status|check|build|switch|sync|rollback [host] [--remote]
 piquel completions <shell>
 piquel ssh connect <machine>
 piquel ssh unlock|status|lock [machine]
@@ -103,6 +103,7 @@ System commands read `nix eval --json .#hosts` in the dotfiles checkout
 (default `~/dotfiles`) independently of the project and SSH JSON config.
 Use `piquel system --help` for operations. Only `--remote` invokes SSH.
 Update fast-forwards main and pushes verified lockfile changes to origin.
+Sync fast-forwards a clean main and activates the published configuration.
 See [the workflow](../README.md#manage-a-machine) before updating.
 
 ## SSH
