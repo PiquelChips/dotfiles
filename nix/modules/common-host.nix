@@ -45,6 +45,7 @@
           libcxx
           libgcc
           pnpm
+          eas-cli
           tailwindcss_4
 
           nil

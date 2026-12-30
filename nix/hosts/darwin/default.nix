@@ -75,6 +75,8 @@
     systemPackages = self.lib.dotfiles.commonPackages { inherit pkgs; } ++ [
       # Apple's OpenSSH can't use security keys such as the YubiKey.
       pkgs.openssh
+      pkgs.cocoapods
+      pkgs.watchman
     ];
   };
 

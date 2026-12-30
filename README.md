@@ -65,6 +65,14 @@ piquelctl --profile prod login
   Menu Bar** in Passwords settings. In **System Settings → Menu Bar → Allow
   in the Menu Bar**, turn off **Shottr**.
 
+### iOS development
+
+Install the full Xcode app, open it to finish setup and install an iOS
+Simulator runtime in Xcode settings. Select Xcode under **Settings →
+Locations → Command Line Tools**. The Mac configuration supplies CocoaPods,
+Watchman, Node.js, pnpm, just and the EAS CLI. Use the Expo CLI pinned by
+each project. The EAS CLI is also available on Linux for cloud builds.
+
 ### SSH with the YubiKey
 
 Sign in to Tailscale and plug in the enrolled YubiKey. On a new Mac, restore
