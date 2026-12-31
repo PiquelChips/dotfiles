@@ -166,8 +166,10 @@ template name or define windows inline for a single project. For example,
 Start on an installed x86_64 NixOS system with systemd-boot, EFI at `/boot`
 and a local administrator matching the registry. Run from the local console.
 The example below is **only for the original nixosbtw machine**. It requires
-its disk IDs and agenix identity. For a new machine, add its own host entry
-and import its generated hardware configuration before setup.
+its disk IDs and the [agenix identities for the selected revision](secrets/README.md).
+Restore them before `just setup` or the first boot of that configuration.
+For a new machine, add its own host entry and import its generated hardware
+configuration before setup.
 
 ```sh
 nix-shell -p git just
