@@ -27,6 +27,11 @@
     # Uses its own nixpkgs: trunk (dashboard build) fails with GCC 16 in current
     # nixos-unstable. Restore `inputs.nixpkgs.follows` once that is fixed.
     piqueld.url = "github:sourceorigin-dev/piqueld";
+
+    cargo = {
+      url = "github:sourceorigin-dev/cargo?ref=perf/safe-shared-build-cache";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =

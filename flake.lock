@@ -20,6 +20,27 @@
         "type": "github"
       }
     },
+    "cargo": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798843298,
+        "narHash": "sha256-mABWRmjpbTVyyq8Y9m7kbSh/MlsudadKAqsMO02uHWU=",
+        "owner": "sourceorigin-dev",
+        "repo": "cargo",
+        "rev": "696f85c410de6ce44a747b4b420c282d21dddda9",
+        "type": "github"
+      },
+      "original": {
+        "owner": "sourceorigin-dev",
+        "ref": "perf/safe-shared-build-cache",
+        "repo": "cargo",
+        "type": "github"
+      }
+    },
     "crane": {
       "locked": {
         "lastModified": 1788465171,
@@ -185,6 +206,7 @@
     "root": {
       "inputs": {
         "agenix": "agenix",
+        "cargo": "cargo",
         "flake-parts": "flake-parts",
         "import-tree": "import-tree",
         "nix-darwin": "nix-darwin",

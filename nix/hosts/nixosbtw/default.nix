@@ -12,6 +12,7 @@ in
   imports = [
     ./hardware-configuration.nix
     self.nixosModules.build-machine
+    self.nixosModules.cargo-coordinator
     self.nixosModules.secrets
   ];
 
