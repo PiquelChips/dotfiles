@@ -26,8 +26,17 @@ Never put private keys or plaintext in Git or the Nix store.
 
 ## Provision the identities
 
-Run from the repository root with age 1.4 (`nix shell nixpkgs#age`). Reuse
-the operator identity from `sourceorigin-dev/infra` if already provisioned.
+Run from the repository root with age 1.4 and agenix 0.18. On either machine,
+open a shell with both tools from this repository's locked inputs.
+
+```sh
+nix shell --impure --expr '
+  let i = (builtins.getFlake (toString ./.)).inputs; system = builtins.currentSystem;
+  in [ i.nixpkgs.legacyPackages.${system}.age i.agenix.packages.${system}.default ]
+'
+```
+
+Reuse the operator identity from `sourceorigin-dev/infra` if already provisioned.
 Generate each missing identity once, on its own machine. For existing keys,
 run only the corresponding `-y` command to export the public recipient.
 
