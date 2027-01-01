@@ -82,11 +82,13 @@ Re-encryption cannot revoke the old values. Coordinate each change with its owne
 
 Change just that file's `publicKeys = ssh;` to `publicKeys = pq;`. The two
 recipients change as a set. Never mix SSH and PQ recipients in one file.
-For example, run the following interactively from the repository root,
-substituting the old operator SSH key path if different.
+For every edit, disable Vim's history, swap and user configuration so
+deleted or copied credentials stay out of editor history. Run this example
+interactively from the repository root, adjusting the old SSH key path if needed.
 
 ```sh
 file=psswd.age
+export EDITOR='vim -n -i NONE -u NONE'
 (cd secrets && AGE_PQC_REQUIRED=ALLOW_ONLY_DECRYPT agenix -e "$file" \
   -i ~/.ssh/id_ed25519 -i ~/.config/age/key.txt)
 age-inspect "secrets/$file"
@@ -103,8 +105,8 @@ sudo "$(command -v age)" -d -i /var/lib/agenix/key.txt "secrets/$file" >/dev/nul
 ```
 
 Commit the rule and ciphertext together. Run `just switch nixosbtw` and
-verify the affected service before moving on. For later edits use only
-`-i ~/.config/age/key.txt` with `AGE_PQC_REQUIRED=YES`.
+verify the affected service before moving on. For later edits keep the same
+`EDITOR` and use only `-i ~/.config/age/key.txt` with `AGE_PQC_REQUIRED=YES`.
 
 At Cloudflare, confirm revocation of the DNS token and tunnel credentials
 formerly stored in `piqueld-cloudflare-dns-token.age` and
