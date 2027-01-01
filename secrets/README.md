@@ -106,12 +106,15 @@ Commit the rule and ciphertext together. Run `just switch nixosbtw` and
 verify the affected service before moving on. For later edits use only
 `-i ~/.config/age/key.txt` with `AGE_PQC_REQUIRED=YES`.
 
-Confirm the former `piqueld-cloudflare-dns-token.age` and
-`piqueld-cloudflared-tunnel.age` credentials in Git history were revoked or
-replaced at Cloudflare. Rotate any still active. Record owner confirmations
+At Cloudflare, confirm revocation of the DNS token and tunnel credentials
+formerly stored in `piqueld-cloudflare-dns-token.age` and
+`piqueld-cloudflared-tunnel.age`. For any still active, check with infra
+whether ovh-1 or another service uses them. Install and test replacements
+on all consumers before revoking the old credentials. Record confirmations
 and dates in PQD-218 without values.
 
-Run `age-inspect` on every file. `agenix -c` checks only SSH recipients.
+Run `age-inspect` on every file. Once any file uses `pq`, `agenix -c` exits
+with status 1 because it can only check SSH recipients.
 Verify a reboot, login, Wi-Fi and backup recovery, then check infra and
 rollback generations for remaining dependencies. Coordinate hardware recovery
 with PQD-98. Only then remove the `ssh` rules and set `age.identityPaths` to
