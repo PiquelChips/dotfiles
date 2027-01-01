@@ -26,15 +26,8 @@ Never put private keys or plaintext in Git or the Nix store.
 
 ## Provision the identities
 
-Run from the repository root with age 1.4 and agenix 0.18. On either machine,
-open a shell with both tools from this repository's locked inputs.
-
-```sh
-nix shell --impure --expr '
-  let i = (builtins.getFlake (toString ./.)).inputs; system = builtins.currentSystem;
-  in [ i.nixpkgs.legacyPackages.${system}.age i.agenix.packages.${system}.default ]
-'
-```
+On either machine, run `nix develop .#secrets` from the repository root
+to use the pinned age and agenix tools.
 
 Reuse the operator identity from `sourceorigin-dev/infra` if already provisioned.
 Generate each missing identity once, on its own machine. For existing keys,
@@ -67,7 +60,8 @@ age -d -i /path/to/restored/key.txt drill.age
 
 Both must print `recovery drill`. Remove the test copies and dummy file.
 Run `just switch nixosbtw` at the console with the existing ciphertexts.
-Confirm agenix sees the native key and still installs all three secrets.
+Confirm agenix installs all three secrets and no longer warns that
+`/var/lib/agenix/key.txt` is missing.
 
 ## Rotate one file at a time
 
@@ -115,7 +109,7 @@ whether ovh-1 or another service uses them. Install and test replacements
 on all consumers before revoking the old credentials. Record confirmations
 and dates in PQD-218 without values.
 
-Run `age-inspect` on every file. Once any file uses `pq`, `agenix -c` exits
+Run `age-inspect` on each file separately. Once any file uses `pq`, `agenix -c` exits
 with status 1 because it can only check SSH recipients.
 Verify a reboot, login, Wi-Fi and backup recovery, then check infra and
 rollback generations for remaining dependencies. Coordinate hardware recovery

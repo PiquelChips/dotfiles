@@ -1,5 +1,16 @@
 { inputs, ... }:
 {
+  perSystem =
+    { inputs', pkgs, ... }:
+    {
+      devShells.secrets = pkgs.mkShellNoCC {
+        packages = [
+          pkgs.age
+          inputs'.agenix.packages.default
+        ];
+      };
+    };
+
   flake.nixosModules.secrets =
     { options, pkgs, ... }:
     let
