@@ -263,6 +263,27 @@ Remote actions use the registry's username and hostname with OpenSSH.
 The target must be reachable and allow SSH login. Setup and update are local.
 SSH-only destinations such as `pi` and `ovh-1` stay outside this registry.
 
+### Diagnose a machine
+
+Run `piquel doctor` for a read-only report. It checks Git, the Nix store,
+the selected and running generations, and the outgoing SSH certificate
+and agent. Git counts use the last fetched `origin/main`. Run `git fetch
+origin main` in the checkout first if you need fresh counts.
+
+```sh
+piquel doctor
+piquel doctor --deep
+piquel doctor nixosbtw --remote --deep
+```
+
+`--deep` also evaluates the host's flake and compares the expected store
+path with the running system. This can download missing inputs. It never
+builds, activates, changes the lockfile or repairs anything. Use `--repo`
+to select a local checkout. Remote checks use the target's own checkout.
+
+Warnings include suggested next steps and exit successfully. Failed checks
+return a nonzero exit code after the other independent checks finish.
+
 ## piqueld
 
 Both systems use `piquelctl` with the `prod` profile at

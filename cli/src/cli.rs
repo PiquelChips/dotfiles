@@ -12,6 +12,7 @@ mod ssh;
 mod system;
 pub use ssh::SshCommand;
 pub use system::System;
+pub use system::doctor::Doctor;
 
 const CONFIG_ENV_VAR: &str = "PIQUEL_CONFIG";
 
@@ -38,6 +39,8 @@ pub enum Commands {
     },
     /// Manage the dotfiles checkout and named Nix systems.
     System(System),
+    /// Check Git, Nix, the running generation and outgoing SSH without making repairs.
+    Doctor(Doctor),
     /// Manage SSH certificates or connect to a configured machine.
     #[command(subcommand)]
     Ssh(SshCommand),
@@ -137,6 +140,9 @@ pub fn run() -> Result<()> {
     if let Commands::System(system) = cli.command {
         return system.run();
     }
+    if let Commands::Doctor(doctor) = cli.command {
+        return doctor.run();
+    }
 
     let config_path = cli
         .config_path
@@ -179,7 +185,10 @@ pub fn run() -> Result<()> {
     let state = State::new(config);
 
     match &cli.command {
-        Commands::Completions { .. } | Commands::Ssh(_) | Commands::System(_) => Ok(()),
+        Commands::Completions { .. }
+        | Commands::Ssh(_)
+        | Commands::System(_)
+        | Commands::Doctor(_) => Ok(()),
         Commands::List => state.list(),
         Commands::Pick { project, session } => state.pick(project.as_deref(), session.as_deref()),
         Commands::Project { command } => match command {

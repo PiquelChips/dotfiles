@@ -110,6 +110,13 @@ fn write_executable(path: &Path, contents: &str) {
     thread::sleep(Duration::from_millis(10));
 }
 
+fn laptop_hostname() -> (&'static str, String) {
+    (
+        "hostname",
+        format!("#!{}\necho laptop\n", shell_path().display()),
+    )
+}
+
 fn bin_dir_with(temp: &TestDir, binaries: &[(&str, String)]) -> PathBuf {
     let bin = temp.path().join("bin");
     fs::create_dir(&bin).expect("fake bin dir should be created");
@@ -395,6 +402,25 @@ fn config_for_session_commands(temp: &TestDir, commands: &[&str]) -> PathBuf {
 }
 
 #[test]
+fn doctor_reports_independent_checks_without_creating_missing_state() {
+    let temp = TestDir::new();
+    let bin = bin_dir_with(&temp, &[laptop_hostname()]);
+    let output = piquel()
+        .env("HOME", temp.path())
+        .env("PATH", bin)
+        .arg("doctor")
+        .output()
+        .expect("run doctor");
+    let report = String::from_utf8(output.stdout).expect("doctor output");
+    assert!(!output.status.success());
+    assert!(report.contains("Checkout"), "{report}");
+    assert!(report.contains("Nix store"), "{report}");
+    assert!(report.contains("certificate locked"), "{report}");
+    assert!(!temp.path().join(".ssh").exists());
+    assert!(!temp.path().join("dotfiles").exists());
+}
+
+#[test]
 fn switching_another_host_requires_explicit_remote_execution() {
     let temp = TestDir::new();
     let shell = shell_path();
@@ -402,7 +428,7 @@ fn switching_another_host_requires_explicit_remote_execution() {
     let bin = bin_dir_with(
         &temp,
         &[
-            ("hostname", format!("#!{shell}\necho laptop\n")),
+            laptop_hostname(),
             (
                 "nix",
                 format!(
@@ -754,13 +780,7 @@ exit 64
 #[test]
 fn local_ssh_lock_removes_the_certificate_even_with_broken_config() {
     let temp = TestDir::new();
-    let bin = bin_dir_with(
-        &temp,
-        &[(
-            "hostname",
-            format!("#!{}\necho laptop\n", shell_path().display()),
-        )],
-    );
+    let bin = bin_dir_with(&temp, &[laptop_hostname()]);
     let config = write_config(&temp, "{");
     let session = temp.path().join(".ssh/piquel");
     fs::create_dir_all(&session).expect("session directory");
