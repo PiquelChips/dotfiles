@@ -274,6 +274,18 @@ For local development in `~/Projects/piqueld`, use `just dev` and `just ctl`.
 - Microsoft 365
 - Printing & Scanning
 
+## Shared Cargo builds on nixosbtw
+
+`cargo` is [our fork](https://github.com/sourceorigin-dev/cargo/blob/perf/safe-shared-build-cache/experiments/coordinator/README.md).
+It queues the builds of all checkouts and lets them share outputs, mostly in
+memory (up to 24 GiB, plus 64 GiB on disk). rustup still provides the compilers.
+
+```sh
+CARGO_COORDINATOR= cargo build                            # opt out once
+CARGO_RESOLVER_FEATURE_UNIFICATION=selected cargo build   # only the features these packages ask for
+journalctl --user -u cargo-coordinator -f                 # watch the queue
+```
+
 ## Cargo worktree cleanup on NixOS
 
 The global agent instructions set `CARGO_INCREMENTAL=0` for disposable
