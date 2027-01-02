@@ -284,7 +284,11 @@ memory (up to 24 GiB, plus 64 GiB on disk). rustup still provides the compilers.
 CARGO_COORDINATOR= cargo build                            # opt out once
 CARGO_RESOLVER_FEATURE_UNIFICATION=selected cargo build   # only the features these packages ask for
 journalctl --user -u cargo-coordinator -f                 # watch the queue
+cargo coordinator --report 7                              # what the last week's builds did
 ```
+
+The report shows slow, failed and killed builds, what was compiled again and why,
+and disk writes per day. Its data is in `~/.cache/cargo-coordinator/local/journal`.
 
 ## Cargo worktree cleanup on NixOS
 

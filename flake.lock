@@ -27,11 +27,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798843298,
-        "narHash": "sha256-mABWRmjpbTVyyq8Y9m7kbSh/MlsudadKAqsMO02uHWU=",
+        "lastModified": 1798890098,
+        "narHash": "sha256-Pzhl4cMYPE2ZmV/GgHqD4vQRrwFVBHWS+fUbd9E3SUU=",
         "owner": "sourceorigin-dev",
         "repo": "cargo",
-        "rev": "696f85c410de6ce44a747b4b420c282d21dddda9",
+        "rev": "bb1c70df1dee4a9419947d435b1366bf8ce7c512",
         "type": "github"
       },
       "original": {
