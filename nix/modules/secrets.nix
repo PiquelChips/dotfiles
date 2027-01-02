@@ -1,7 +1,18 @@
 { inputs, ... }:
 {
+  perSystem =
+    { inputs', pkgs, ... }:
+    {
+      devShells.secrets = pkgs.mkShellNoCC {
+        packages = [
+          pkgs.age
+          inputs'.agenix.packages.default
+        ];
+      };
+    };
+
   flake.nixosModules.secrets =
-    { pkgs, ... }:
+    { options, pkgs, ... }:
     let
       dir = ../../secrets;
     in
@@ -13,6 +24,8 @@
       environment.systemPackages = [
         inputs.agenix.packages.${pkgs.stdenv.hostPlatform.system}.default
       ];
+
+      age.identityPaths = options.age.identityPaths.default ++ [ "/var/lib/agenix/key.txt" ];
 
       age.secrets = {
         psswd.file = dir + /psswd.age;

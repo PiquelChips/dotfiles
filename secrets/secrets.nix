@@ -1,29 +1,20 @@
 let
-  # Piquel's personal public key
-  piquel = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHVqRluVYJXXoNYyFQzkZm2v2bRnAv/PNuoLRr2G2/Dv";
-  users = [ piquel ];
+  recipient =
+    name: builtins.replaceStrings [ "\n" ] [ "" ] (builtins.readFile (./recipients + "/${name}.pub"));
 
-  nixosbtw = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIL2JWt8eVq7rh8Iv41c78xhW3MGKn5m7MBNQ/3iLUWM8";
-  piquel-pi = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKtrAhMMQ4WDysvu1zbxrnARtl+B0TwR1ov5MC8Wut0F";
-  systems = [
-    nixosbtw
-    piquel-pi
+  ssh = [
+    (recipient "piquel")
+    (recipient "nixosbtw")
+  ];
+
+  # Switch one file at a time after provisioning both identities.
+  pq = [
+    (recipient "piquel-pq")
+    (recipient "nixosbtw-pq")
   ];
 in
 {
-  "psswd.age".publicKeys = [
-    piquel
-    nixosbtw
-  ];
-
-  "wifi-env.age".publicKeys = [
-    piquel
-    nixosbtw
-  ];
-
-  # piqueld: Discord channel webhook URL.
-  "piqueld-discord-webhook.age".publicKeys = [
-    piquel
-    nixosbtw
-  ];
+  "psswd.age".publicKeys = ssh;
+  "wifi-env.age".publicKeys = ssh;
+  "piqueld-discord-webhook.age".publicKeys = ssh;
 }
